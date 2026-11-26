@@ -1,8 +1,10 @@
+import { t, useLanguage } from '../i18n'
 import { Link } from 'react-router'
 
 export function Brand({ to = '/' }: { to?: string }) {
+  useLanguage()
   return (
-    <Link className="brand" to={to} aria-label="BasketCoach, ir al inicio">
+    <Link className="brand" to={to} aria-label={t("BasketCoach, go to home")}>
       <span className="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none">
           <circle cx="24" cy="24" r="18" stroke="currentColor" strokeWidth="2.4" />

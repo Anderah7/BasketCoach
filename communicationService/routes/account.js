@@ -10,7 +10,7 @@ async function routes(fastify) {
                     properties: {
                         id: { type: 'integer', minimum: 1 },
                         name: { type: 'string' },
-                        role: { type: 'string', enum: ['coach', 'player', 'fan'] }
+                        role: { type: 'string', enum: ['coach', 'player', 'fan', 'admin'] }
                     }
                 }
             }

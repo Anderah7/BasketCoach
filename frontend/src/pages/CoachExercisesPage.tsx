@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { DetailModal } from '../components/DetailModal'
@@ -10,6 +11,7 @@ import { exerciseCategories } from '../types/sports'
 import type { Exercise, ExerciseCategory } from '../types/sports'
 
 export function CoachExercisesPage() {
+  useLanguage()
   const { request, user } = useAuth()
   const [exercises, setExercises] = useState<Exercise[]>([])
   const [collection, setCollection] = useState<'mine' | 'catalogue'>('mine')
@@ -77,39 +79,39 @@ export function CoachExercisesPage() {
     && (!categoryFilter || (categoryFilter === 'uncategorised' ? exercise.category === null : exercise.category === categoryFilter)))
 
   return <main className="wb-page">
-    <PageHeading kicker="CATALOGUE" title="Exercises" description="Browse by name or category, create exercises and share your drills with the community." />
-    {error && <Notice kind="error">{error}</Notice>}{success && <Notice kind="success">{success}</Notice>}
-    <div className="wb-metrics"><div className="wb-metric"><span className="wb-metric-label">My exercises</span><strong className="wb-metric-value">{myExercises.length}</strong><span className="wb-metric-note">Created manually or with AI, private or public</span></div><div className="wb-metric"><span className="wb-metric-label">Public catalogue</span><strong className="wb-metric-value">{publicExercises.length}</strong><span className="wb-metric-note">Exercises shared with the community</span></div></div>
+    <PageHeading kicker={t("CATALOGUE")} title={t("Exercises")} description={t("Browse by name or category, create exercises and share your drills with the community.")} />
+    {error && <Notice kind="error">{t(error)}</Notice>}{success && <Notice kind="success">{t(success)}</Notice>}
+    <div className="wb-metrics"><div className="wb-metric"><span className="wb-metric-label">{t("My exercises")}</span><strong className="wb-metric-value">{myExercises.length}</strong><span className="wb-metric-note">{t("Created manually or with AI, private or public")}</span></div><div className="wb-metric"><span className="wb-metric-label">{t("Public catalogue")}</span><strong className="wb-metric-value">{publicExercises.length}</strong><span className="wb-metric-note">{t("Exercises shared with the community")}</span></div></div>
     <div className="wb-grid">
-      <section className="wb-card"><div className="wb-card-heading"><h2>{collection === 'mine' ? 'My exercises' : 'Public catalogue'}</h2><span className="wb-pill">{visible.length} results</span></div>
-        <div className="wb-collection-switch" role="group" aria-label="Exercise collection">
-          <button type="button" aria-pressed={collection === 'mine'} onClick={() => setCollection('mine')}>My exercises <span>{myExercises.length}</span></button>
-          <button type="button" aria-pressed={collection === 'catalogue'} onClick={() => setCollection('catalogue')}>Public catalogue <span>{publicExercises.length}</span></button>
+      <section className="wb-card"><div className="wb-card-heading"><h2>{collection === 'mine' ? t("My exercises") : t("Public catalogue")}</h2><span className="wb-pill">{visible.length}{t(" results")}</span></div>
+        <div className="wb-collection-switch" role="group" aria-label={t("Exercise collection")}>
+          <button type="button" aria-pressed={collection === 'mine'} onClick={() => setCollection('mine')}>{t("My exercises ")}<span>{myExercises.length}</span></button>
+          <button type="button" aria-pressed={collection === 'catalogue'} onClick={() => setCollection('catalogue')}>{t("Public catalogue ")}<span>{publicExercises.length}</span></button>
         </div>
-        <div className="wb-form-grid" style={{ marginBottom: 14 }}><label className="wb-field">Search by name<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Exercise name" /></label>
-          <label className="wb-field">Filter by category<select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">All categories</option>{exerciseCategories.map((item) => <option key={item} value={item}>{categoryLabel(item)}</option>)}<option value="uncategorised">Uncategorised</option></select></label>
+        <div className="wb-form-grid" style={{ marginBottom: 14 }}><label className="wb-field">{t("Search by name")}<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Exercise name")} /></label>
+          <label className="wb-field">{t("Filter by category")}<select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">{t("All categories")}</option>{exerciseCategories.map((item) => <option key={item} value={item}>{categoryLabel(item)}</option>)}<option value="uncategorised">{t("Uncategorised")}</option></select></label>
         </div>
-        {visible.length ? <ul className="wb-list">{visible.map((exercise) => <li className="wb-list-row" key={exercise.id}><div className="wb-list-main"><strong>{exercise.name}</strong><span>{categoryLabel(exercise.category)} · {exercise.difficulty ?? 'Difficulty not set'}</span></div><button className="wb-button" onClick={() => setSelectedExercise(exercise)}>View details</button></li>)}</ul> : <EmptyState>No exercises match your search.</EmptyState>}
+        {visible.length ? <ul className="wb-list">{visible.map((exercise) => <li className="wb-list-row" key={exercise.id}><div className="wb-list-main"><strong>{exercise.name}</strong><span>{categoryLabel(exercise.category)} · {exercise.difficulty ?? t("Difficulty not set")}</span></div><button className="wb-button" onClick={() => setSelectedExercise(exercise)}>{t("View details")}</button></li>)}</ul> : <EmptyState>{t("No exercises match your search.")}</EmptyState>}
       </section>
-      <section className="wb-card"><div className="wb-card-heading"><div><h2>New exercise</h2><p>It will be saved as a private exercise on your account.</p></div></div><form className="wb-form" onSubmit={createExercise}>
-        <label className="wb-field">Name<input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} required placeholder="e.g. Pull-up jump shot" /></label>
-        <label className="wb-field">Description<textarea value={description} onChange={(event) => setDescription(event.target.value)} required placeholder="How to perform the exercise" /></label>
-        <label className="wb-field">Category<select value={category} onChange={(event) => setCategory(event.target.value as ExerciseCategory)}>{exerciseCategories.map((item) => <option key={item} value={item}>{categoryLabel(item)}</option>)}</select></label>
-        <div className="wb-form-grid"><label className="wb-field">Difficulty<input value={difficulty} onChange={(event) => setDifficulty(event.target.value)} maxLength={30} placeholder="e.g. Intermediate" /></label><label className="wb-field">Equipment<input value={equipment} onChange={(event) => setEquipment(event.target.value)} placeholder="e.g. Basketballs" /></label></div>
-        <label className="wb-field">Photos or videos (optional)<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" onChange={(event) => setMediaFiles(Array.from(event.target.files ?? []))} /></label>
-        <div className="wb-form-actions"><button className="wb-button wb-button-primary" disabled={busy}>{busy ? 'Saving...' : 'Create exercise'}</button></div>
+      <section className="wb-card"><div className="wb-card-heading"><div><h2>{t("New exercise")}</h2><p>{t("It will be saved as a private exercise on your account.")}</p></div></div><form className="wb-form" onSubmit={createExercise}>
+        <label className="wb-field">{t("Name")}<input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} required placeholder={t("e.g. Pull-up jump shot")} /></label>
+        <label className="wb-field">{t("Description")}<textarea value={description} onChange={(event) => setDescription(event.target.value)} required placeholder={t("How to perform the exercise")} /></label>
+        <label className="wb-field">{t("Category")}<select value={category} onChange={(event) => setCategory(event.target.value as ExerciseCategory)}>{exerciseCategories.map((item) => <option key={item} value={item}>{categoryLabel(item)}</option>)}</select></label>
+        <div className="wb-form-grid"><label className="wb-field">{t("Difficulty")}<input value={difficulty} onChange={(event) => setDifficulty(event.target.value)} maxLength={30} placeholder={t("e.g. Intermediate")} /></label><label className="wb-field">{t("Equipment")}<input value={equipment} onChange={(event) => setEquipment(event.target.value)} placeholder={t("e.g. Basketballs")} /></label></div>
+        <label className="wb-field">{t("Photos or videos (optional)")}<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" onChange={(event) => setMediaFiles(Array.from(event.target.files ?? []))} /></label>
+        <div className="wb-form-actions"><button className="wb-button wb-button-primary" disabled={busy}>{busy ? t("Saving...") : t("Create exercise")}</button></div>
       </form></section>
     </div>
     {selectedExercise && <DetailModal title={selectedExercise.name} onClose={() => setSelectedExercise(null)}>
-      {error && <Notice kind="error">{error}</Notice>}{success && <Notice kind="success">{success}</Notice>}
-      <div className="wb-modal-summary"><span className="wb-pill">{categoryLabel(selectedExercise.category)}</span><span className="wb-pill">{selectedExercise.is_public ? 'Public' : 'Private'}</span></div>
-      {selectedExercise.created_by === user?.id && <section className="wb-modal-section"><h3>Catalogue visibility</h3>
-        <p className="wb-modal-description">{selectedExercise.is_public ? 'This exercise and its photos or videos are available to other users in the public catalogue.' : 'This exercise is private. You can use it in your sessions and share it with assigned players.'}</p>
-        <div><button className="wb-button wb-button-primary" type="button" disabled={busy} onClick={() => void changeVisibility(selectedExercise)}>{busy ? 'Saving...' : selectedExercise.is_public ? 'Make private' : 'Make public'}</button></div>
+      {error && <Notice kind="error">{t(error)}</Notice>}{success && <Notice kind="success">{t(success)}</Notice>}
+      <div className="wb-modal-summary"><span className="wb-pill">{categoryLabel(selectedExercise.category)}</span><span className="wb-pill">{selectedExercise.is_public ? t("Public") : t("Private")}</span></div>
+      {selectedExercise.created_by === user?.id && <section className="wb-modal-section"><h3>{t("Catalogue visibility")}</h3>
+        <p className="wb-modal-description">{selectedExercise.is_public ? t("This exercise and its photos or videos are available to other users in the public catalogue.") : t("This exercise is private. You can use it in your sessions and share it with assigned players.")}</p>
+        <div><button className="wb-button wb-button-primary" type="button" disabled={busy} onClick={() => void changeVisibility(selectedExercise)}>{busy ? t("Saving...") : selectedExercise.is_public ? t("Make private") : t("Make public")}</button></div>
       </section>}
-      <section className="wb-modal-section"><h3>How to perform it</h3><p className="wb-modal-description">{selectedExercise.description || 'No description.'}</p></section>
-      <section className="wb-modal-section"><h3>Exercise details</h3><div className="wb-modal-metadata"><span className="wb-pill">Difficulty: {selectedExercise.difficulty || 'Not set'}</span><span className="wb-pill">Equipment: {selectedExercise.equipment || 'Not set'}</span></div></section>
-      <MediaGallery assets={selectedExercise.media_assets} label="Photos and videos" onRemove={selectedExercise.created_by === user?.id ? (id) => {
+      <section className="wb-modal-section"><h3>{t("How to perform it")}</h3><p className="wb-modal-description">{selectedExercise.description || t("No description.")}</p></section>
+      <section className="wb-modal-section"><h3>{t("Exercise details")}</h3><div className="wb-modal-metadata"><span className="wb-pill">{t("Difficulty: ")}{selectedExercise.difficulty || t("Not set")}</span><span className="wb-pill">{t("Equipment: ")}{selectedExercise.equipment || t("Not set")}</span></div></section>
+      <MediaGallery assets={selectedExercise.media_assets} label={t("Photos and videos")} onRemove={selectedExercise.created_by === user?.id ? (id) => {
         void request(`/media/${id}`, { method: 'DELETE' }).then(() => {
           const updated = { ...selectedExercise, media_assets: selectedExercise.media_assets.filter((asset) => asset.id !== id) }
           setSelectedExercise(updated); setExercises((current) => current.map((item) => item.id === updated.id ? updated : item))

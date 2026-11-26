@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, BeforeValidator, EmailStr, Field, ConfigDict, PositiveInt, StrictBool, field_validator, model_validator
-from models import UserRole, PlayerPosition, ExerciseCategory, TrainingCreationMode, AssignmentStatus, FriendRequestStatus, MatchStatus
+from models import UserRole, PlayerPosition, ExerciseCategory, TrainingCreationMode, AssignmentStatus, FriendRequestStatus, MatchStatus, MatchType
 
 
 def _normalize_username(value):
@@ -20,7 +20,7 @@ class UserCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     email: EmailStr
     password: str = Field(min_length=6)
-    role: UserRole
+    role: Literal["coach", "player", "fan"]
     username: Username | None = None
 
 class UserLogin(BaseModel):
@@ -385,6 +385,7 @@ class MatchCreate(BaseModel):
     match_date: AwareDatetime
     location: str | None = Field(default=None, max_length=150)
     season_id: PositiveInt | None = None
+    match_type: MatchType = MatchType.FRIENDLY
 
     @model_validator(mode="after")
     def different_teams(self):
@@ -415,6 +416,12 @@ class MatchResultUpdate(BaseModel):
     home_score: int = Field(strict=True, ge=0, le=2147483647)
     away_score: int = Field(strict=True, ge=0, le=2147483647)
 
+    @model_validator(mode="after")
+    def no_draw(self):
+        if self.home_score == self.away_score:
+            raise ValueError("Finished basketball matches cannot end in a draw")
+        return self
+
 
 class MatchTeamResponse(PublicTeamResponse):
     model_config = ConfigDict(from_attributes=True)
@@ -429,6 +436,7 @@ class MatchSeasonResponse(BaseModel):
     name: str
     start_date: date
     end_date: date
+    competition_id: int
 
 
 class MatchSeasonOption(MatchSeasonResponse):
@@ -451,6 +459,8 @@ class MatchResponse(BaseModel):
     away_score: int | None
     status: MatchStatus
     can_manage: bool
+    match_type: MatchType
+    created_by: int | None
 
 
 class MatchesResponse(BaseModel):
@@ -458,3 +468,104 @@ class MatchesResponse(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class CompetitionCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=150)
+    category: str | None = Field(default=None, max_length=60)
+    description: str | None = None
+
+
+class CompetitionUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=150)
+    category: str | None = Field(default=None, max_length=60)
+    description: str | None = None
+
+    @model_validator(mode="after")
+    def valid_patch(self):
+        if not self.model_fields_set or ("name" in self.model_fields_set and self.name is None):
+            raise ValueError("Provide valid competition fields")
+        return self
+
+
+class CompetitionResponse(CompetitionCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+
+
+class SeasonCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    competition_id: PositiveInt
+    name: str = Field(min_length=1, max_length=60)
+    start_date: date
+    end_date: date
+
+    @model_validator(mode="after")
+    def valid_dates(self):
+        if self.start_date > self.end_date:
+            raise ValueError("Season start date must not follow its end date")
+        return self
+
+
+class SeasonUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=60)
+    start_date: date | None = None
+    end_date: date | None = None
+
+    @model_validator(mode="after")
+    def valid_patch(self):
+        if not self.model_fields_set or any(getattr(self, field) is None for field in self.model_fields_set):
+            raise ValueError("Provide non-null season fields")
+        return self
+
+
+class SeasonResponse(MatchSeasonResponse):
+    competition: CompetitionResponse
+    teams: list[MatchTeamResponse]
+
+
+class SeasonTeamsCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    team_ids: list[PositiveInt] = Field(min_length=1, max_length=1000)
+
+    @field_validator("team_ids")
+    @classmethod
+    def unique_teams(cls, ids: list[int]):
+        if len(ids) != len(set(ids)):
+            raise ValueError("Team IDs must be unique")
+        return ids
+
+
+class StandingResponse(BaseModel):
+    season_team_id: int
+    team: MatchTeamResponse
+    position: int
+    played: int
+    wins: int
+    losses: int
+    points_for: int
+    points_against: int
+    point_difference: int
+
+
+class StandingExcludedMatch(BaseModel):
+    match_id: int
+    reason: str
+
+
+class SeasonStandingsResponse(BaseModel):
+    season_id: int
+    season_name: str
+    competition_id: int
+    ordering: str
+    items: list[StandingResponse]
+    excluded_matches: list[StandingExcludedMatch]

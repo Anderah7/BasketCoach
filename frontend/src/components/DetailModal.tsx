@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n'
 import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -7,6 +8,7 @@ export function DetailModal({ title, onClose, children }: {
   onClose: () => void
   children: ReactNode
 }) {
+  useLanguage()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -32,7 +34,7 @@ export function DetailModal({ title, onClose, children }: {
     >
       <div className="wb-modal-header">
         <h2 id={titleId}>{title}</h2>
-        <button type="button" className="wb-modal-close" onClick={onClose} aria-label="Close dialog">×</button>
+        <button type="button" className="wb-modal-close" onClick={onClose} aria-label={t("Close dialog")}>×</button>
       </div>
       <div className="wb-modal-body">{children}</div>
     </dialog>,

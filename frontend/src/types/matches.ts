@@ -1,4 +1,5 @@
 export type MatchStatus = 'SCHEDULED' | 'FINISHED' | 'CANCELLED'
+export type MatchType = 'OFFICIAL' | 'FRIENDLY'
 
 export interface MatchTeam {
   id: number
@@ -12,6 +13,7 @@ export interface MatchSeason {
   name: string
   start_date: string
   end_date: string
+  competition_id: number
 }
 
 export interface MatchOptions {
@@ -30,6 +32,8 @@ export interface Match {
   away_score: number | null
   status: MatchStatus
   can_manage: boolean
+  match_type: MatchType
+  created_by: number | null
 }
 
 export interface MatchPage {
@@ -45,4 +49,5 @@ export interface MatchInput {
   match_date: string
   location: string | null
   season_id: number | null
+  match_type: MatchType
 }

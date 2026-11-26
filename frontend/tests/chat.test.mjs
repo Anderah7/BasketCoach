@@ -151,6 +151,8 @@ test('notification events and presence reuse the authenticated socket with valid
     type: 'NEW_MESSAGE', resource: { conversation_id: message.conversation_id, message_id: message.id, message_type: 'TEXT' },
     created_at: message.created_at, is_read: false, read_at: null }
   assert.equal(parseChatEvent(JSON.stringify({ event: 'notification.created', notification: notice, unread_count: 1 })).notification.id, notice.id)
+  const adminNotice = { ...notice, actor: { id: 1, username: 'admin_user', role: 'admin', avatar_media_id: null } }
+  assert.equal(parseChatEvent(JSON.stringify({ event: 'notification.created', notification: adminNotice, unread_count: 1 })).notification.actor.role, 'admin')
   assert.equal(parseChatEvent(JSON.stringify({ event: 'notifications.read', all: true, read_at: message.created_at, unread_count: 0 })).unread_count, 0)
   assert.equal(parseChatEvent(JSON.stringify({ event: 'conversation.viewed', conversation_id: null })).conversation_id, null)
   assert.throws(() => parseChatEvent(JSON.stringify({ event: 'notification.created', notification: { ...notice, actor_id: -1 }, unread_count: 1 })))

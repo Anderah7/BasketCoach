@@ -27,6 +27,8 @@ def _ensure_username_available(username: str, db: Session, *, user_id: int | Non
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register(data: UserCreate, db: Session = Depends(get_db)):
+    # The public schema deliberately excludes ADMIN; never accept an arbitrary UserRole here.
+    role = UserRole(data.role)
     email = str(data.email).strip().lower()
     name = data.name.strip()
 
@@ -41,13 +43,13 @@ def register(data: UserCreate, db: Session = Depends(get_db)):
     if data.username is not None:
         _ensure_username_available(data.username, db)
 
-    new_user = User(name=name, username=data.username, email=email, password_hash=password_hash.hash(data.password), role=data.role)
+    new_user = User(name=name, username=data.username, email=email, password_hash=password_hash.hash(data.password), role=role)
 
     try:
         db.add(new_user)
         db.flush()
 
-        if data.role == UserRole.PLAYER:
+        if role == UserRole.PLAYER:
             db.add(PlayerProfile(user_id=new_user.id))
 
         db.commit()

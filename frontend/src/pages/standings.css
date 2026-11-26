@@ -1,0 +1,24 @@
+.standings-filters { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 16px; margin-bottom: 22px; }
+.standings-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+.standings-scroll { overflow-x: auto; }
+.standings-table { width: 100%; border-collapse: collapse; min-width: 630px; text-align: right; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.standings-table caption { text-align: left; color: #7a8b98; font-size: .73rem; padding-bottom: 18px; line-height: 1.5; }
+.standings-table thead { background: #edf3f6; color: #617787; font-size: .68rem; }
+.standings-table th, .standings-table td { padding: 16px 12px; border-bottom: 1px solid #e5ecef; }
+.standings-table tr > :nth-child(-n+2) { text-align: left; }
+.standings-table tbody th { min-width: 170px; }
+.standings-table tbody tr:hover { background: #f6f9fb; }
+.standings-table .standings-leader { background: #fff7ef; }
+.standings-position { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 9px; color: #607787; font-weight: 800; }
+.standings-leader .standings-position { background: #f7b58c; color: #593820; }
+.standings-team { display: flex; align-items: center; gap: 8px; border: 0; padding: 0; background: transparent; text-align: left; color: #213a4c; font: inherit; font-weight: 750; cursor: pointer; }
+.standings-team span { color: #b16d40; }
+.standings-team:hover { color: #a96134; }
+.standings-team:focus-visible { outline: 3px solid #f1bd98; outline-offset: 4px; border-radius: 3px; }
+.standings-wins { font-weight: 850; color: #173b56; }
+.standings-positive { color: #33735b; }
+.standings-order { padding-top: 16px; margin-bottom: 0; line-height: 1.7; }
+.standings-fixture { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 16px 0; border-bottom: 1px solid #e5ecef; color: #213a4c; font-size: .8rem; }
+.standings-fixture > div { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 8px; }
+.standings-fixture > div span { color: #7a8b98; font-size: .72rem; }
+@media (max-width: 700px) { .standings-filters { grid-template-columns: 1fr; } .standings-metrics { grid-template-columns: 1fr; gap: 9px; } }

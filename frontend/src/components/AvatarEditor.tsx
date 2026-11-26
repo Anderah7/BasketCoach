@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n'
 import { useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { useAuth } from '../contexts/AuthContext'
@@ -5,6 +6,7 @@ import { errorText } from '../services/format'
 import { Avatar } from './ProtectedMedia'
 
 export function AvatarEditor() {
+  useLanguage()
   const { user, request, refreshUser } = useAuth()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -33,11 +35,11 @@ export function AvatarEditor() {
     finally { setBusy(false) }
   }
 
-  return <section className="wb-card avatar-editor"><div className="wb-card-heading"><h2>Profile photo</h2></div>
+  return <section className="wb-card avatar-editor"><div className="wb-card-heading"><h2>{t("Profile photo")}</h2></div>
     <div className="avatar-editor-row"><Avatar id={user.avatar_media_id} name={user.name} className="profile-avatar" />
-      <div><label className="wb-button avatar-upload">{busy ? 'Saving...' : 'Choose photo'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => void upload(event)} disabled={busy} hidden /></label>
-        {user.avatar_media_id !== null && <button type="button" className="wb-button" disabled={busy} onClick={() => void remove()}>Remove photo</button>}
-        <p className="wb-muted">PNG, JPEG, WebP or GIF, up to 5 MB.</p></div></div>
-    {message && <p className="wb-muted" role="status">{message}</p>}
+      <div><label className="wb-button avatar-upload">{busy ? t("Saving...") : t("Choose photo")}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => void upload(event)} disabled={busy} hidden /></label>
+        {user.avatar_media_id !== null && <button type="button" className="wb-button" disabled={busy} onClick={() => void remove()}>{t("Remove photo")}</button>}
+        <p className="wb-muted">{t("PNG, JPEG, WebP or GIF, up to 5 MB.")}</p></div></div>
+    {message && <p className="wb-muted" role="status">{t(message)}</p>}
   </section>
 }

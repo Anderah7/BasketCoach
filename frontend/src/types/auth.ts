@@ -1,4 +1,5 @@
-export type UserRole = 'coach' | 'player' | 'fan'
+export type UserRole = 'coach' | 'player' | 'fan' | 'admin'
+export type PublicUserRole = Exclude<UserRole, 'admin'>
 
 export interface AuthUser {
   id: number
@@ -18,7 +19,7 @@ export interface LoginCredentials {
 
 export interface RegisterData extends LoginCredentials {
   name: string
-  role: UserRole
+  role: PublicUserRole
   username?: string | null
 }
 
@@ -28,6 +29,7 @@ export interface TokenResponse {
 }
 
 export const dashboardPath: Record<UserRole, string> = {
+  admin: '/admin/dashboard',
   coach: '/coach/dashboard',
   player: '/player/dashboard',
   fan: '/fan/dashboard',

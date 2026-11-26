@@ -9,7 +9,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import User
+from models import User, UserRole
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
@@ -55,4 +55,10 @@ def get_current_user(credentials: HTTPAuthorizationCredentials | None = Depends(
         raise error
 
     return user
+
+
+def require_admin(current_user: User = Depends(get_current_user)) -> User:
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Administrator access required")
+    return current_user
 

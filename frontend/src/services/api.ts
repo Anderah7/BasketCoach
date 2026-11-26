@@ -56,6 +56,22 @@ function englishDetail(detail: string, status: number): string {
     'Gemini no permite generar con la configuración actual del proyecto. Consulta el diagnóstico en la consola de aiTrainingService.': 'Generation is unavailable with the current AI project configuration. Contact the administrator.',
   }
   if (translations[detail]) return translations[detail]
+  if (detail.includes('Finished basketball matches cannot end in a draw')) return 'Finished basketball matches cannot end in a draw.'
+  if ([
+    'Standings conflict with existing records; refresh and retry',
+    'Season totals exceed the standings storage limit',
+    'The match changed concurrently; refresh and retry',
+  ].includes(detail)) return detail
+  if ([
+    'Administrator access required', 'Competition not found', 'Competition data conflicts with existing records',
+    'A competition with seasons cannot be deleted', 'Season start date must not follow its end date',
+    'Season dates would exclude an existing match', 'One or more teams were not found',
+    'One or more teams are already enrolled', 'Team enrollment not found',
+    'An enrollment with matches or standings cannot be removed',
+    'Only administrators and coaches can manage matches', 'You cannot manage this match',
+    'Only administrators can create official matches', 'Official matches require a season',
+    'Friendly matches must not have a season',
+  ].includes(detail)) return detail
   if ([
     'Match not found', 'Season not found', 'Team not found', 'Only coaches can manage matches',
     'You must coach a participating team to manage this match', 'Only scheduled matches can be changed',

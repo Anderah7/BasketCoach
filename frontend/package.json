@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
-    "test": "node --test tests/chat.test.mjs tests/matches.test.mjs",
+    "test": "node --test tests/chat.test.mjs tests/matches.test.mjs tests/i18n.test.mjs",
+    "test:i18n:browser": "node --test tests/i18n-browser.test.mjs",
     "test:browser": "node --test tests/chat-browser.test.mjs",
     "preview": "vite preview"
   },

@@ -32,7 +32,7 @@ function createSportsClient({ sportsServiceUrl, timeoutMs = 5000, fetchImpl = gl
     }
 
     function validIdentity(user) {
-        return user && Number.isSafeInteger(user.id) && user.id > 0 && ['coach', 'player', 'fan'].includes(user.role);
+        return user && Number.isSafeInteger(user.id) && user.id > 0 && ['coach', 'player', 'fan', 'admin'].includes(user.role);
     }
 
     async function getUser(authorization) {

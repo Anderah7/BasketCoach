@@ -1,5 +1,6 @@
 import type { ChatEvent, ChatMessage, Conversation, MediaConfig } from '../types/chat'
 import { notificationEvent } from './notifications'
+import { t } from '../i18n/core'
 
 const objectId = /^[a-f0-9]{24}$/i
 const clientId = /^[A-Za-z0-9_-]{8,64}$/
@@ -61,7 +62,7 @@ export function sortConversations(items: Conversation[]): Conversation[] {
 
 export function conversationLabel(conversation: Conversation, userId: number): string {
   const person = conversation.other_participant
-  return person?.username ? `@${person.username}` : `User #${conversation.participant_ids.find(id => id !== userId) ?? '?'}`
+  return person?.username ? `@${person.username}` : t('User #{0}', { 0: conversation.participant_ids.find(id => id !== userId) ?? '?' })
 }
 
 export function chatSocketUrl(): string {
@@ -71,7 +72,7 @@ export function chatSocketUrl(): string {
 }
 
 export function messagePreview(message: ChatMessage): string {
-  return message.type === 'TEXT' ? message.text : `${message.type === 'IMAGE' ? 'Photo' : 'Video'}${message.text ? ` · ${message.text}` : ''}`
+  return message.type === 'TEXT' ? message.text : `${t(message.type === 'IMAGE' ? 'Photo' : 'Video')}${message.text ? ` · ${message.text}` : ''}`
 }
 
 export function attachmentType(file: File, config: MediaConfig): 'IMAGE' | 'VIDEO' {

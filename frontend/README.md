@@ -2,6 +2,31 @@
 
 React, TypeScript and Vite. Navigation and role-specific pages use the role verified by `GET /users/me`.
 
+## Languages
+
+The language dropdown is available in the public header (including login and registration) and in the authenticated header for every role:
+
+- Castellano (`es`, formatting locale `es-ES`).
+- Euskara (`eus`, standard HTML language `eu`, formatting locale `eu-ES`).
+- English (`eng`, standard HTML language `en`, formatting locale `en-GB`).
+
+Changes apply immediately without reloading or remounting the app, so forms, authentication, chat connections and open dialogs keep their state. The preference is stored separately in `localStorage['basketcoach.language']`, persists after logout/reload and synchronizes across tabs. If no preference exists, the supported browser language is used, with English as fallback. Disabled browser storage falls back to an in-memory selection.
+
+`src/i18n/core.ts` manages selection, interpolation, fallback and date locales. `LanguageProvider.tsx` updates HTML language/title/description; `useLanguage()` subscribes components without changing their state. `messages.ts` contains local English source keys plus Spanish/Basque translations. `LanguageSelector.tsx` is reused in both layouts. No translation provider, API key, backend change, dependency or database migration is needed.
+
+Only interface text is translated: navigation, forms, statuses/categories/roles, dialogs, system notices and dates. User names, exercise/training names/descriptions, AI proposals, messages and other user content remain as supplied. API enum values, routes, IDs, CSS classes and submitted data remain unchanged. Native browser controls (such as the file picker and built-in form validation) follow browser/OS localization. Unknown future server diagnostics retain their original text until catalogued.
+
+When adding interface text, add an English/Spanish/Basque row to `messages.ts` and use `t('English source')`. Keep numbered placeholders such as `{0}` in both translations and pass user values as interpolation parameters rather than translating those values. Use `useLanguage()` in components displaying translated text and `getLocale()` for display dates; ISO request dates remain unchanged. Do not pass arbitrary user content to `t`.
+
+Run `npm.cmd test` and `npm.cmd run build` for catalogue coverage, placeholders, API-value protection and existing frontend checks. An isolated browser check also verifies live switching, persistence, preserved form/session/dialog state and unchanged user content, using simulated HTTP responses only:
+
+```powershell
+$env:BASKETCOACH_BROWSER_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+npm.cmd run test:i18n:browser
+```
+
+This browser check uses a temporary profile and mock server; it does not access real PostgreSQL/MongoDB or consume AI credits.
+
 ## Development
 
 Start PostgreSQL, `sportsService` (8001) and `apiGateway` (3000), then run:
@@ -18,7 +43,9 @@ Open `http://localhost:5173`. Vite forwards `/api/*` to the Gateway at `http://l
 
 - **Coach:** overview, teams and roster, private exercise catalogue, manual training, assignments and progress, AI proposal generation and acceptance.
 - **Player:** overview, joining and leaving a team, player profile, assigned training and exercise progress. Cancelled assignments are read-only.
-- **Fan:** overview and account details. Public match and standings data does not have an API yet.
+- **Fan:** overview, account, competitions, match calendar and standings.
+
+All authenticated roles can open **Standings** (`/standings`), select a competition/season and view GP, W, L, PF, PA and point difference. Selecting a team opens all its official fixtures for that season. ADMIN can rebuild standings manually and manage competitions/official matches. Authorized match managers can correct finished results or cancel them; the server updates official standings atomically. See [the match and standings guide](../docs/MATCHES.md#automatic-standings) for rules, endpoints and isolated checks.
 
 All sports requests go through `/api/sports`.
 

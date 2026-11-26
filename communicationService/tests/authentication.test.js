@@ -56,7 +56,7 @@ test('inactive users and malformed upstream profiles are rejected', async (t) =>
     const cases = [
         [{ id: 7, name: 'Coach', role: 'coach', is_active: false }, 403],
         [{ id: 7, name: 'Coach', role: 'coach' }, 502],
-        [{ id: 7, name: 'Coach', role: 'admin', is_active: true }, 502],
+        [{ id: 7, name: 'Coach', role: 'unknown', is_active: true }, 502],
         [{ id: '7', name: 'Coach', role: 'coach', is_active: true }, 502],
         [null, 502]
     ];
@@ -67,6 +67,13 @@ test('inactive users and malformed upstream profiles are rejected', async (t) =>
             assert.equal(response.statusCode, status);
         });
     }
+});
+
+test('administrator identity is accepted without changing authentication or privileges', async (t) => {
+    const app = createApp(t, async () => Response.json({ id: 9, name: 'Administrator', role: 'admin', is_active: true }));
+    const response = await app.inject({ url: '/me', headers: { authorization: 'Bearer example-token' } });
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(response.json(), { id: 9, name: 'Administrator', role: 'admin' });
 });
 
 test('dependency failures are mapped without exposing upstream credentials or internals', async (t) => {

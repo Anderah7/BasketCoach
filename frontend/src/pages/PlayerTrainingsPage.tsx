@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n'
 import { useEffect, useState } from 'react'
 import { DetailModal } from '../components/DetailModal'
 import { MediaGallery } from '../components/ProtectedMedia'
@@ -7,6 +8,7 @@ import { categoryLabel, errorText, formatDateTime } from '../services/format'
 import type { PlayerTraining, PlayerTrainingDetail } from '../types/sports'
 
 export function PlayerTrainingsPage() {
+  useLanguage()
   const { request } = useAuth()
   const [trainings, setTrainings] = useState<PlayerTraining[]>([])
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -50,37 +52,37 @@ export function PlayerTrainingsPage() {
   const total = detail?.exercises.length ?? 0
 
   return <main className="wb-page">
-    <PageHeading kicker="MY SESSIONS" title="Training" description="Review your assignments and mark the exercises you have completed." />
-    {error && <Notice kind="error">{error}</Notice>}{success && <Notice kind="success">{success}</Notice>}
-    <section className="wb-card"><div className="wb-card-heading"><h2>All my sessions</h2><span className="wb-pill">{trainings.length}</span></div>
+    <PageHeading kicker={t("MY SESSIONS")} title={t("Training")} description={t("Review your assignments and mark the exercises you have completed.")} />
+    {error && <Notice kind="error">{t(error)}</Notice>}{success && <Notice kind="success">{t(success)}</Notice>}
+    <section className="wb-card"><div className="wb-card-heading"><h2>{t("All my sessions")}</h2><span className="wb-pill">{trainings.length}</span></div>
       {trainings.length ? <ul className="wb-list">{trainings.map((item) => <li className="wb-list-row" key={item.assignment_id}>
         <div className="wb-list-main"><strong>{item.title}</strong><span>{item.team_name} · {formatDateTime(item.date)}</span><StatusPill status={item.status} /></div>
-        <button className="wb-button" onClick={() => { setDetail(null); setDetailError(null); setSelectedId(item.assignment_id) }}>View details</button>
-      </li>)}</ul> : <EmptyState>You have no assigned training sessions yet. They will appear here when your coach assigns one.</EmptyState>}
+        <button className="wb-button" onClick={() => { setDetail(null); setDetailError(null); setSelectedId(item.assignment_id) }}>{t("View details")}</button>
+      </li>)}</ul> : <EmptyState>{t("You have no assigned training sessions yet. They will appear here when your coach assigns one.")}</EmptyState>}
     </section>
 
-    {selectedId !== null && <DetailModal title={detail?.title ?? 'Loading training session...'} onClose={() => setSelectedId(null)}>
-      {detailError && <Notice kind="error">{detailError}</Notice>}
-      {error && <Notice kind="error">{error}</Notice>}
-      {success && <Notice kind="success">{success}</Notice>}
-      {!detail && !detailError && <Notice>Loading session details...</Notice>}
+    {selectedId !== null && <DetailModal title={detail?.title ?? t("Loading training session...")} onClose={() => setSelectedId(null)}>
+      {detailError && <Notice kind="error">{t(detailError)}</Notice>}
+      {error && <Notice kind="error">{t(error)}</Notice>}
+      {success && <Notice kind="success">{t(success)}</Notice>}
+      {!detail && !detailError && <Notice>{t("Loading session details...")}</Notice>}
       {detail && <>
-        <div className="wb-modal-summary"><StatusPill status={detail.status} /><span className="wb-pill">{formatDateTime(detail.date)}</span><span className="wb-pill">{detail.duration} min</span></div>
-        <p className="wb-modal-description">{detail.description || 'No description.'}</p>
-        <MediaGallery assets={detail.media_assets} label="Session photos and videos" />
-        <div className="wb-modal-section"><div className="wb-split-action"><h3>Your progress</h3><strong>{total ? Math.round(done / total * 100) : 0}%</strong></div>
-          <span className="wb-muted">{done} of {total} exercises completed</span><div className="wb-progress"><span style={{ width: `${total ? done / total * 100 : 0}%` }} /></div>
-          {detail.status === 'CANCELLED' && <Notice>This assignment is cancelled. Your earlier progress is kept, but can no longer be changed.</Notice>}
+        <div className="wb-modal-summary"><StatusPill status={detail.status} /><span className="wb-pill">{formatDateTime(detail.date)}</span><span className="wb-pill">{detail.duration}{t(" min")}</span></div>
+        <p className="wb-modal-description">{detail.description || t("No description.")}</p>
+        <MediaGallery assets={detail.media_assets} label={t("Session photos and videos")} />
+        <div className="wb-modal-section"><div className="wb-split-action"><h3>{t("Your progress")}</h3><strong>{total ? Math.round(done / total * 100) : 0}%</strong></div>
+          <span className="wb-muted">{done}{t(" of ")}{total}{t(" exercises completed")}</span><div className="wb-progress"><span style={{ width: `${total ? done / total * 100 : 0}%` }} /></div>
+          {detail.status === 'CANCELLED' && <Notice>{t("This assignment is cancelled. Your earlier progress is kept, but can no longer be changed.")}</Notice>}
         </div>
-        <section className="wb-modal-section"><h3>Exercises in order</h3>
+        <section className="wb-modal-section"><h3>{t("Exercises in order")}</h3>
           {detail.exercises.map((item) => <div className="wb-modal-exercise" key={item.training_exercise_id}>
             <div className="wb-modal-exercise-head"><strong>{item.exercise_order}. {item.exercise.name}</strong><span className="wb-pill">{categoryLabel(item.exercise.category)}</span></div>
-            <div className="wb-modal-metadata"><span className="wb-pill">{item.duration ?? '—'} min</span><span className="wb-pill">{item.sets ?? '—'} sets</span><span className="wb-pill">{item.repetitions ?? '—'} reps</span></div>
-            <p>{item.exercise.description || 'No description.'}</p>
-            <div className="wb-modal-metadata"><span className="wb-muted">Difficulty: {item.exercise.difficulty || 'Not set'}</span><span className="wb-muted">Equipment: {item.exercise.equipment || 'Not set'}</span></div>
-            <MediaGallery assets={item.exercise.media_assets} label="Exercise photos and videos" />
-            <div className="wb-split-action"><span className="wb-muted">{item.completed_at ? `Completed: ${formatDateTime(item.completed_at)}` : 'Pending'}</span>
-              <label className="wb-checkbox"><input type="checkbox" checked={item.completed} disabled={detail.status === 'CANCELLED' || busyExercise !== null} onChange={(event) => void updateProgress(item.training_exercise_id, event.target.checked)} />Completed</label>
+            <div className="wb-modal-metadata"><span className="wb-pill">{item.duration ?? '—'}{t(" min")}</span><span className="wb-pill">{item.sets ?? '—'}{t(" sets")}</span><span className="wb-pill">{item.repetitions ?? '—'}{t(" reps")}</span></div>
+            <p>{item.exercise.description || t("No description.")}</p>
+            <div className="wb-modal-metadata"><span className="wb-muted">{t("Difficulty: ")}{item.exercise.difficulty || t("Not set")}</span><span className="wb-muted">{t("Equipment: ")}{item.exercise.equipment || t("Not set")}</span></div>
+            <MediaGallery assets={item.exercise.media_assets} label={t("Exercise photos and videos")} />
+            <div className="wb-split-action"><span className="wb-muted">{item.completed_at ? t("Completed: {0}", { "0": formatDateTime(item.completed_at) }) : t("Pending")}</span>
+              <label className="wb-checkbox"><input type="checkbox" checked={item.completed} disabled={detail.status === 'CANCELLED' || busyExercise !== null} onChange={(event) => void updateProgress(item.training_exercise_id, event.target.checked)} />{t("Completed")}</label>
             </div>
           </div>)}
         </section>

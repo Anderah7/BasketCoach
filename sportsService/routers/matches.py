@@ -1,4 +1,4 @@
-"""Authenticated calendar. Either participating team's coach may manage a scheduled match."""
+"""Official fixtures are admin-managed; coaches manage only their own friendlies."""
 
 from datetime import datetime, timezone
 
@@ -8,18 +8,21 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from database import get_db
-from models import Match, MatchStatus, Season, SeasonTeam, Team, User, UserRole
+from models import Match, MatchStatus, MatchType, Season, SeasonTeam, Team, User, UserRole
 from schemas import (
     MatchCreate, MatchOptionsResponse, MatchResponse, MatchResultUpdate,
     MatchSeasonOption, MatchesResponse, MatchTeamResponse, MatchUpdate,
 )
 from security import get_current_user
+from standings import lock_season, recalculate_standings
 
 router = APIRouter(prefix="/matches", tags=["Matches"])
 
 
 def _can_manage(match: Match, user: User) -> bool:
-    return user.role == UserRole.COACH and user.id in {
+    if user.role == UserRole.ADMIN:
+        return True
+    return user.role == UserRole.COACH and match.match_type == MatchType.FRIENDLY and match.created_by == user.id and user.id in {
         match.home_team.coach_id, match.away_team.coach_id,
     }
 
@@ -34,6 +37,7 @@ def _response(match: Match, user: User) -> MatchResponse:
         match_date=match_date, location=match.location, season=match.season,
         home_score=match.home_score, away_score=match.away_score,
         status=match.status, can_manage=_can_manage(match, user),
+        match_type=match.match_type, created_by=match.created_by,
     )
 
 
@@ -50,13 +54,13 @@ def _get_match(match_id: int, db: Session, *, lock: bool = False) -> Match:
     return match
 
 
-def _editable_match(match_id: int, user: User, db: Session) -> Match:
-    if user.role != UserRole.COACH:
-        raise HTTPException(403, "Only coaches can manage matches")
+def _editable_match(match_id: int, user: User, db: Session, *, allow_finished: bool = False) -> Match:
+    if user.role not in {UserRole.COACH, UserRole.ADMIN}:
+        raise HTTPException(403, "Only administrators and coaches can manage matches")
     match = _get_match(match_id, db, lock=True)
     if not _can_manage(match, user):
-        raise HTTPException(403, "You must coach a participating team to manage this match")
-    if match.status != MatchStatus.SCHEDULED:
+        raise HTTPException(403, "You cannot manage this match")
+    if match.status != MatchStatus.SCHEDULED and not (allow_finished and match.status == MatchStatus.FINISHED):
         raise HTTPException(409, "Only scheduled matches can be changed")
     return match
 
@@ -88,21 +92,34 @@ def _commit(db: Session):
         raise HTTPException(409, "Match data conflicts with existing records") from exc
 
 
-def _save_scheduled(match: Match, values: dict, user: User, db: Session):
-    # The row lock serializes all three writes. The predicate also protects a
-    # stale state transition if the storage backend does not implement row locks.
+def _lock_affected_seasons(match: Match, values: dict, db: Session) -> list[int]:
+    if match.match_type != MatchType.OFFICIAL:
+        return []
+    ids = sorted({season_id for season_id in (match.season_id, values.get("season_id", match.season_id)) if season_id is not None})
+    for season_id in ids:
+        lock_season(db, season_id)
+    return ids
+
+
+def _save_match(match: Match, values: dict, user: User, db: Session):
+    # Match + all affected season locks coordinate corrections, cancellation,
+    # moves, enrollment and manual rebuilds. Compare the observed state as an
+    # additional guard against stale transitions on backends without row locks.
     try:
+        season_ids = _lock_affected_seasons(match, values, db)
         changed = db.execute(
-            update(Match).where(Match.id == match.id, Match.status == MatchStatus.SCHEDULED)
+            update(Match).where(Match.id == match.id, Match.status == match.status)
             .values(**values).execution_options(synchronize_session=False)
         ).rowcount
+        if changed != 1:
+            db.rollback()
+            raise HTTPException(409, "The match changed concurrently; refresh and retry")
+        for season_id in season_ids:
+            recalculate_standings(db, season_id)
+        _commit(db)
     except IntegrityError as exc:
         db.rollback()
         raise HTTPException(409, "Match data conflicts with existing records") from exc
-    if changed != 1:
-        db.rollback()
-        raise HTTPException(409, "The match has already been finished or cancelled; refresh the calendar")
-    _commit(db)
     return _response(_get_match(match.id, db), user)
 
 
@@ -117,6 +134,7 @@ def calendar_options(
         teams=[MatchTeamResponse.model_validate(team) for team in teams],
         seasons=[MatchSeasonOption(
             id=season.id, name=season.name, start_date=season.start_date, end_date=season.end_date,
+            competition_id=season.competition_id,
             team_ids=sorted(link.team_id for link in season.season_teams),
         ) for season in seasons],
     )
@@ -126,19 +144,29 @@ def calendar_options(
 def create_match(
     data: MatchCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
 ):
-    if current_user.role != UserRole.COACH:
-        raise HTTPException(403, "Only coaches can manage matches")
+    if current_user.role not in {UserRole.COACH, UserRole.ADMIN}:
+        raise HTTPException(403, "Only administrators and coaches can manage matches")
+    if current_user.role == UserRole.COACH and data.match_type != MatchType.FRIENDLY:
+        raise HTTPException(403, "Only administrators can create official matches")
+    if data.match_type == MatchType.OFFICIAL and data.season_id is None:
+        raise HTTPException(422, "Official matches require a season")
+    if data.match_type == MatchType.FRIENDLY and data.season_id is not None:
+        raise HTTPException(422, "Friendly matches must not have a season")
     team_ids = {data.home_team_id, data.away_team_id}
     teams = {team.id: team for team in db.scalars(
-        select(Team).where(Team.id.in_(team_ids)).order_by(Team.id).with_for_update()
+        # NO KEY UPDATE protects team data while allowing the FK KEY SHARE
+        # acquired by concurrent season enrollment. FOR UPDATE here could
+        # deadlock with enrollment holding the season lock first.
+        select(Team).where(Team.id.in_(team_ids)).order_by(Team.id).with_for_update(key_share=True)
     )}
     if set(teams) != team_ids:
         raise HTTPException(404, "One or both teams were not found")
-    if not any(team.coach_id == current_user.id for team in teams.values()):
+    if current_user.role == UserRole.COACH and not any(team.coach_id == current_user.id for team in teams.values()):
         raise HTTPException(403, "You must coach a participating team to manage this match")
     match_date = data.match_date.astimezone(timezone.utc)
     _validate_season(data.season_id, team_ids, match_date, db)
-    match = Match(**data.model_dump(exclude={"match_date"}), match_date=match_date, status=MatchStatus.SCHEDULED)
+    match = Match(**data.model_dump(exclude={"match_date"}), match_date=match_date,
+                  status=MatchStatus.SCHEDULED, created_by=current_user.id)
     db.add(match)
     _commit(db)
     return _response(_get_match(match.id, db), current_user)
@@ -149,6 +177,7 @@ def list_matches(
     team_id: int | None = Query(default=None, gt=0),
     season_id: int | None = Query(default=None, gt=0),
     status: MatchStatus | None = None,
+    match_type: MatchType | None = None,
     date_from: datetime | None = Query(default=None),
     date_to: datetime | None = Query(default=None),
     limit: int = Query(default=100, ge=1, le=200), offset: int = Query(default=0, ge=0),
@@ -165,6 +194,8 @@ def list_matches(
         filters.append(Match.season_id == season_id)
     if status is not None:
         filters.append(Match.status == status)
+    if match_type is not None:
+        filters.append(Match.match_type == match_type)
     for boundary in (date_from, date_to):
         if boundary is not None and boundary.utcoffset() is None:
             raise HTTPException(422, "Calendar boundaries must include a timezone")
@@ -196,6 +227,13 @@ def edit_match(
 ):
     match = _editable_match(match_id, current_user, db)
     values = data.model_dump(exclude_unset=True)
+    # Acquire old/new season locks in one stable order before validation.
+    _lock_affected_seasons(match, values, db)
+    season_id = values.get("season_id", match.season_id)
+    if match.match_type == MatchType.OFFICIAL and season_id is None:
+        raise HTTPException(422, "Official matches require a season")
+    if match.match_type == MatchType.FRIENDLY and season_id is not None:
+        raise HTTPException(422, "Friendly matches must not have a season")
     match_date = values.get("match_date", match.match_date)
     if match_date.tzinfo is None:
         match_date = match_date.replace(tzinfo=timezone.utc)
@@ -203,7 +241,7 @@ def edit_match(
         values["match_date"] = match_date.astimezone(timezone.utc)
     _validate_season(values.get("season_id", match.season_id),
                      {match.home_team_id, match.away_team_id}, match_date, db)
-    return _save_scheduled(match, values, current_user, db)
+    return _save_match(match, values, current_user, db)
 
 
 @router.patch("/{match_id}/result", response_model=MatchResponse)
@@ -211,13 +249,19 @@ def record_result(
     data: MatchResultUpdate, match_id: int = Path(gt=0),
     current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
 ):
-    match = _editable_match(match_id, current_user, db)
-    return _save_scheduled(match, {**data.model_dump(), "status": MatchStatus.FINISHED}, current_user, db)
+    match = _editable_match(match_id, current_user, db, allow_finished=True)
+    if match.match_type == MatchType.OFFICIAL:
+        match_date = match.match_date
+        if match_date.tzinfo is None:
+            match_date = match_date.replace(tzinfo=timezone.utc)
+        _validate_season(match.season_id, {match.home_team_id, match.away_team_id}, match_date, db)
+    return _save_match(match, {**data.model_dump(), "status": MatchStatus.FINISHED}, current_user, db)
 
 
 @router.patch("/{match_id}/cancel", response_model=MatchResponse)
 def cancel_match(
     match_id: int = Path(gt=0), current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
 ):
-    match = _editable_match(match_id, current_user, db)
-    return _save_scheduled(match, {"status": MatchStatus.CANCELLED}, current_user, db)
+    match = _editable_match(match_id, current_user, db, allow_finished=True)
+    # Keep recorded scores as history. CANCELLED results are not counted.
+    return _save_match(match, {"status": MatchStatus.CANCELLED}, current_user, db)

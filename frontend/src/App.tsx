@@ -23,6 +23,9 @@ import { FindUsersPage } from './pages/FindUsersPage'
 import { FriendRequestsPage } from './pages/FriendRequestsPage'
 import { ChatPage } from './pages/ChatPage'
 import { MatchesPage } from './pages/MatchesPage'
+import { AdminDashboard } from './pages/AdminDashboard'
+import { CompetitionsPage } from './pages/CompetitionsPage'
+import { StandingsPage } from './pages/StandingsPage'
 import './App.css'
 
 function App() {
@@ -37,6 +40,10 @@ function App() {
           </Route>
 
           <Route element={<RequireAuth><DashboardLayout /></RequireAuth>}>
+            <Route path="admin/dashboard" element={<RequireRole role="admin"><AdminDashboard /></RequireRole>} />
+            <Route path="admin/account" element={<RequireRole role="admin"><AccountPage /></RequireRole>} />
+            <Route path="competitions" element={<CompetitionsPage />} />
+            <Route path="standings" element={<StandingsPage />} />
             <Route path="matches" element={<MatchesPage />} />
             <Route path="chat/:conversationId?" element={<ChatPage />} />
             <Route path="friends" element={<FriendsLayout />}>

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { DetailModal } from '../components/DetailModal'
@@ -21,6 +22,7 @@ function freshDraft(): Draft {
 }
 
 export function CoachTrainingsPage() {
+  useLanguage()
   const { request } = useAuth()
   const [teams, setTeams] = useState<Team[]>([])
   const [selectedTeam, setSelectedTeam] = useState<number | null>(null)
@@ -140,7 +142,7 @@ export function CoachTrainingsPage() {
   }
 
   async function deleteTraining() {
-    if (!detail || !window.confirm(`Delete the training session "${detail.title}"?`)) return
+    if (!detail || !window.confirm(t("Delete the training session \"{0}\"?", { "0": detail.title }))) return
     setBusy(true); setError(null); setSuccess(null)
     try {
       await request<void>(`/trainings/${detail.id}`, { method: 'DELETE' })
@@ -165,68 +167,68 @@ export function CoachTrainingsPage() {
 
   const assignable = roster.filter((player) => !assignments.some((assignment) => assignment.player_id === player.user_id))
   return <main className="wb-page">
-    <PageHeading kicker="PLANNING" title="Training" description="Create manual sessions, review AI sessions and track your team's assignments." actions={<button className="wb-button wb-button-primary" onClick={startCreate} disabled={selectedTeam === null || catalogue.length === 0}>+ New session</button>} />
-    {error && <Notice kind="error">{error}</Notice>}{success && <Notice kind="success">{success}</Notice>}
-    {teams.length ? <div className="wb-select-row"><label htmlFor="training-team">Team</label><select id="training-team" className="wb-input" value={selectedTeam ?? ''} onChange={(event) => setSelectedTeam(Number(event.target.value))}>{teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</select></div> : <Notice>Create a team from My teams first.</Notice>}
+    <PageHeading kicker={t("PLANNING")} title={t("Training")} description={t("Create manual sessions, review AI sessions and track your team's assignments.")} actions={<button className="wb-button wb-button-primary" onClick={startCreate} disabled={selectedTeam === null || catalogue.length === 0}>{t("+ New session")}</button>} />
+    {error && <Notice kind="error">{t(error)}</Notice>}{success && <Notice kind="success">{t(success)}</Notice>}
+    {teams.length ? <div className="wb-select-row"><label htmlFor="training-team">{t("Team")}</label><select id="training-team" className="wb-input" value={selectedTeam ?? ''} onChange={(event) => setSelectedTeam(Number(event.target.value))}>{teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</select></div> : <Notice>{t("Create a team from My teams first.")}</Notice>}
     <section className="wb-card">
-      <div className="wb-card-heading"><h2>Team sessions</h2><span className="wb-pill">{trainings.length}</span></div>
+      <div className="wb-card-heading"><h2>{t("Team sessions")}</h2><span className="wb-pill">{trainings.length}</span></div>
       {trainings.length ? <ul className="wb-list">{trainings.map((item) => <li className="wb-list-row" key={item.id}>
-        <div className="wb-list-main"><strong>{item.title}</strong><span>{formatDateTime(item.date)} · {item.duration} min · {item.creation_mode === 'MANUAL' ? 'Manual' : 'AI'}</span></div>
-        <button className="wb-button" onClick={() => openTraining(item.id)}>View details</button>
-      </li>)}</ul> : <EmptyState>This team has no training sessions yet.</EmptyState>}
+        <div className="wb-list-main"><strong>{item.title}</strong><span>{formatDateTime(item.date)} · {item.duration}{t(" min · ")}{item.creation_mode === 'MANUAL' ? t("Manual") : t("AI")}</span></div>
+        <button className="wb-button" onClick={() => openTraining(item.id)}>{t("View details")}</button>
+      </li>)}</ul> : <EmptyState>{t("This team has no training sessions yet.")}</EmptyState>}
     </section>
 
-    {editorMode && <section className="wb-card" style={{ marginTop: 16 }}><div className="wb-card-heading"><h2>{editorMode === 'create' ? 'New manual session' : 'Edit manual session'}</h2><button className="wb-button" onClick={() => setEditorMode(null)}>Close</button></div><form className="wb-form" onSubmit={saveTraining}>
-      <div className="wb-form-grid"><label className="wb-field">Title<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} maxLength={200} required /></label><label className="wb-field">Date and time<input type="datetime-local" value={draft.date} onChange={(event) => setDraft({ ...draft, date: event.target.value })} required /></label></div>
-      <div className="wb-form-grid"><label className="wb-field">Total duration (min)<input type="number" min="1" value={draft.duration} onChange={(event) => setDraft({ ...draft, duration: Number(event.target.value) })} required /></label><label className="wb-field">Description<textarea value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></label></div>
-      <label className="wb-field">Photos or videos (optional)<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" onChange={(event) => setMediaFiles(Array.from(event.target.files ?? []))} /></label>
-      <div className="wb-card-heading"><h2>Exercises in order</h2><button className="wb-button" type="button" disabled={catalogue.length === 0} onClick={() => setDraft((current) => ({ ...current, exercises: [...current.exercises, { exercise_id: catalogue[0].id, duration: 10, sets: 3, repetitions: 8 }] }))}>+ Add</button></div>
-      {draft.exercises.map((item, index) => <div className="wb-exercise-editor" key={`${index}-${item.exercise_id}`}><span className="wb-pill">{index + 1}</span><label className="wb-field wb-exercise-select">Exercise<select value={item.exercise_id} onChange={(event) => updateExercise(index, 'exercise_id', Number(event.target.value))}>{catalogue.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}</select></label><label className="wb-field">Min<input type="number" min="1" value={item.duration ?? ''} onChange={(event) => updateExercise(index, 'duration', event.target.value === '' ? null : Number(event.target.value))} /></label><label className="wb-field">Sets<input type="number" min="1" value={item.sets ?? ''} onChange={(event) => updateExercise(index, 'sets', event.target.value === '' ? null : Number(event.target.value))} /></label><label className="wb-field">Reps<input type="number" min="1" value={item.repetitions ?? ''} onChange={(event) => updateExercise(index, 'repetitions', event.target.value === '' ? null : Number(event.target.value))} /></label><div className="wb-inline-actions"><button className="wb-button" type="button" onClick={() => moveExercise(index, -1)} disabled={index === 0} aria-label="Move exercise up">↑</button><button className="wb-button" type="button" onClick={() => moveExercise(index, 1)} disabled={index === draft.exercises.length - 1} aria-label="Move exercise down">↓</button><button className="wb-button wb-button-danger" type="button" onClick={() => setDraft((current) => ({ ...current, exercises: current.exercises.filter((_, position) => position !== index) }))} aria-label="Remove exercise">×</button></div></div>)}
-      {!draft.exercises.length && <EmptyState>Add at least one exercise from the catalogue.</EmptyState>}
-      <div className="wb-form-actions"><button className="wb-button wb-button-primary" disabled={busy || !draft.exercises.length}>{busy ? 'Saving...' : 'Save session'}</button></div>
+    {editorMode && <section className="wb-card" style={{ marginTop: 16 }}><div className="wb-card-heading"><h2>{editorMode === 'create' ? t("New manual session") : t("Edit manual session")}</h2><button className="wb-button" onClick={() => setEditorMode(null)}>{t("Close")}</button></div><form className="wb-form" onSubmit={saveTraining}>
+      <div className="wb-form-grid"><label className="wb-field">{t("Title")}<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} maxLength={200} required /></label><label className="wb-field">{t("Date and time")}<input type="datetime-local" value={draft.date} onChange={(event) => setDraft({ ...draft, date: event.target.value })} required /></label></div>
+      <div className="wb-form-grid"><label className="wb-field">{t("Total duration (min)")}<input type="number" min="1" value={draft.duration} onChange={(event) => setDraft({ ...draft, duration: Number(event.target.value) })} required /></label><label className="wb-field">{t("Description")}<textarea value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></label></div>
+      <label className="wb-field">{t("Photos or videos (optional)")}<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" onChange={(event) => setMediaFiles(Array.from(event.target.files ?? []))} /></label>
+      <div className="wb-card-heading"><h2>{t("Exercises in order")}</h2><button className="wb-button" type="button" disabled={catalogue.length === 0} onClick={() => setDraft((current) => ({ ...current, exercises: [...current.exercises, { exercise_id: catalogue[0].id, duration: 10, sets: 3, repetitions: 8 }] }))}>{t("+ Add")}</button></div>
+      {draft.exercises.map((item, index) => <div className="wb-exercise-editor" key={`${index}-${item.exercise_id}`}><span className="wb-pill">{index + 1}</span><label className="wb-field wb-exercise-select">{t("Exercise")}<select value={item.exercise_id} onChange={(event) => updateExercise(index, 'exercise_id', Number(event.target.value))}>{catalogue.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}</select></label><label className="wb-field">{t("Min")}<input type="number" min="1" value={item.duration ?? ''} onChange={(event) => updateExercise(index, 'duration', event.target.value === '' ? null : Number(event.target.value))} /></label><label className="wb-field">{t("Sets")}<input type="number" min="1" value={item.sets ?? ''} onChange={(event) => updateExercise(index, 'sets', event.target.value === '' ? null : Number(event.target.value))} /></label><label className="wb-field">{t("Reps")}<input type="number" min="1" value={item.repetitions ?? ''} onChange={(event) => updateExercise(index, 'repetitions', event.target.value === '' ? null : Number(event.target.value))} /></label><div className="wb-inline-actions"><button className="wb-button" type="button" onClick={() => moveExercise(index, -1)} disabled={index === 0} aria-label={t("Move exercise up")}>↑</button><button className="wb-button" type="button" onClick={() => moveExercise(index, 1)} disabled={index === draft.exercises.length - 1} aria-label={t("Move exercise down")}>↓</button><button className="wb-button wb-button-danger" type="button" onClick={() => setDraft((current) => ({ ...current, exercises: current.exercises.filter((_, position) => position !== index) }))} aria-label={t("Remove exercise")}>×</button></div></div>)}
+      {!draft.exercises.length && <EmptyState>{t("Add at least one exercise from the catalogue.")}</EmptyState>}
+      <div className="wb-form-actions"><button className="wb-button wb-button-primary" disabled={busy || !draft.exercises.length}>{busy ? t("Saving...") : t("Save session")}</button></div>
     </form></section>}
 
-    {detailOpen && selectedTraining !== null && <DetailModal title={detail?.title ?? 'Loading training session...'} onClose={() => { setDetailOpen(false); setSelectedTraining(null) }}>
-      {detailError && <Notice kind="error">{detailError}</Notice>}
-      {error && <Notice kind="error">{error}</Notice>}
-      {success && <Notice kind="success">{success}</Notice>}
-      {!detail && !detailError && <Notice>Loading session details...</Notice>}
+    {detailOpen && selectedTraining !== null && <DetailModal title={detail?.title ?? t("Loading training session...")} onClose={() => { setDetailOpen(false); setSelectedTraining(null) }}>
+      {detailError && <Notice kind="error">{t(detailError)}</Notice>}
+      {error && <Notice kind="error">{t(error)}</Notice>}
+      {success && <Notice kind="success">{t(success)}</Notice>}
+      {!detail && !detailError && <Notice>{t("Loading session details...")}</Notice>}
       {detail && <>
         <div className="wb-modal-summary">
-          <span className="wb-pill">{detail.creation_mode === 'MANUAL' ? 'Manual' : 'Created with AI'}</span>
+          <span className="wb-pill">{detail.creation_mode === 'MANUAL' ? t("Manual") : t("Created with AI")}</span>
           <span className="wb-pill">{formatDateTime(detail.date)}</span>
-          <span className="wb-pill">{detail.duration} min</span>
-          <span className="wb-pill">{detail.exercises.length} exercises</span>
+          <span className="wb-pill">{detail.duration}{t(" min")}</span>
+          <span className="wb-pill">{detail.exercises.length}{t(" exercises")}</span>
         </div>
-        <p className="wb-modal-description">{detail.description || 'No description.'}</p>
-        <MediaGallery assets={detail.media_assets} label="Session photos and videos" onRemove={(id) => {
+        <p className="wb-modal-description">{detail.description || t("No description.")}</p>
+        <MediaGallery assets={detail.media_assets} label={t("Session photos and videos")} onRemove={(id) => {
           void request(`/media/${id}`, { method: 'DELETE' }).then(() => setDetail((current) => current ? { ...current, media_assets: current.media_assets.filter((asset) => asset.id !== id) } : current))
             .catch((cause: unknown) => setError(errorText(cause)))
         }} />
         <MediaUploader path={`/trainings/${detail.id}/media`} onUploaded={(assets) => setDetail({ ...detail, media_assets: [...detail.media_assets, ...assets] })} />
         <div className="wb-modal-actions">
-          <button className="wb-button" onClick={startEdit} disabled={detail.creation_mode !== 'MANUAL' || assignments.length > 0}>Edit session</button>
-          <button className="wb-button wb-button-danger" onClick={() => void deleteTraining()} disabled={busy || detail.creation_mode !== 'MANUAL' || assignments.length > 0}>Delete session</button>
+          <button className="wb-button" onClick={startEdit} disabled={detail.creation_mode !== 'MANUAL' || assignments.length > 0}>{t("Edit session")}</button>
+          <button className="wb-button wb-button-danger" onClick={() => void deleteTraining()} disabled={busy || detail.creation_mode !== 'MANUAL' || assignments.length > 0}>{t("Delete session")}</button>
         </div>
-        {assignments.length > 0 && <Notice>Assigned sessions keep their history and cannot be edited or deleted.</Notice>}
+        {assignments.length > 0 && <Notice>{t("Assigned sessions keep their history and cannot be edited or deleted.")}</Notice>}
 
-        <section className="wb-modal-section"><h3>Exercises in order</h3>
+        <section className="wb-modal-section"><h3>{t("Exercises in order")}</h3>
           {detail.exercises.map((link) => <div className="wb-modal-exercise" key={link.id}>
             <div className="wb-modal-exercise-head"><strong>{link.exercise_order}. {link.exercise.name}</strong><span className="wb-pill">{categoryLabel(link.exercise.category)}</span></div>
-            <div className="wb-modal-metadata"><span className="wb-pill">{link.duration ?? '—'} min</span><span className="wb-pill">{link.sets ?? '—'} sets</span><span className="wb-pill">{link.repetitions ?? '—'} reps</span></div>
-            <p>{link.exercise.description || 'No description.'}</p>
-            <div className="wb-modal-metadata"><span className="wb-muted">Difficulty: {link.exercise.difficulty || 'Not set'}</span><span className="wb-muted">Equipment: {link.exercise.equipment || 'Not set'}</span></div>
-            <MediaGallery assets={link.exercise.media_assets} label="Exercise photos and videos" />
+            <div className="wb-modal-metadata"><span className="wb-pill">{link.duration ?? '—'}{t(" min")}</span><span className="wb-pill">{link.sets ?? '—'}{t(" sets")}</span><span className="wb-pill">{link.repetitions ?? '—'}{t(" reps")}</span></div>
+            <p>{link.exercise.description || t("No description.")}</p>
+            <div className="wb-modal-metadata"><span className="wb-muted">{t("Difficulty: ")}{link.exercise.difficulty || t("Not set")}</span><span className="wb-muted">{t("Equipment: ")}{link.exercise.equipment || t("Not set")}</span></div>
+            <MediaGallery assets={link.exercise.media_assets} label={t("Exercise photos and videos")} />
           </div>)}
         </section>
 
-        <section className="wb-modal-section"><h3>Assign to players</h3>
+        <section className="wb-modal-section"><h3>{t("Assign to players")}</h3>
           {assignable.length ? <><div className="wb-tag-grid">{assignable.map((player) => <label className="wb-checkbox wb-tag" key={player.user_id}><input type="checkbox" checked={selectedPlayers.includes(player.user_id)} onChange={(event) => setSelectedPlayers((current) => event.target.checked ? [...current, player.user_id] : current.filter((id) => id !== player.user_id))} />{player.name}</label>)}</div>
-            <div className="wb-form-actions"><button className="wb-button wb-button-primary" onClick={() => void assignPlayers()} disabled={busy || !selectedPlayers.length}>Assign session</button></div></> : <EmptyState>No new players are available for this session.</EmptyState>}
+            <div className="wb-form-actions"><button className="wb-button wb-button-primary" onClick={() => void assignPlayers()} disabled={busy || !selectedPlayers.length}>{t("Assign session")}</button></div></> : <EmptyState>{t("No new players are available for this session.")}</EmptyState>}
         </section>
 
-        <section className="wb-modal-section"><h3>Team progress · {assignments.length} assignments</h3>
-          {progress.length ? <ul className="wb-list">{progress.map((item) => <li className="wb-list-row" key={item.assignment_id}><div className="wb-list-main"><strong>{item.player_name}</strong><span>{item.completed_exercises}/{item.total_exercises} exercises · {item.progress_percent}%</span><div className="wb-progress"><span style={{ width: `${item.progress_percent}%` }} /></div></div><StatusPill status={item.status} /></li>)}</ul> : <EmptyState>This session has no assignments yet.</EmptyState>}
+        <section className="wb-modal-section"><h3>{t("Team progress · ")}{assignments.length}{t(" assignments")}</h3>
+          {progress.length ? <ul className="wb-list">{progress.map((item) => <li className="wb-list-row" key={item.assignment_id}><div className="wb-list-main"><strong>{item.player_name}</strong><span>{item.completed_exercises}/{item.total_exercises}{t(" exercises · ")}{item.progress_percent}%</span><div className="wb-progress"><span style={{ width: `${item.progress_percent}%` }} /></div></div><StatusPill status={item.status} /></li>)}</ul> : <EmptyState>{t("This session has no assignments yet.")}</EmptyState>}
         </section>
       </>}
     </DetailModal>}

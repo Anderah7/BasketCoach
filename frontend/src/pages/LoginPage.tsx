@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -17,6 +18,7 @@ function rememberedEmail(): string {
 }
 
 export function LoginPage() {
+  useLanguage()
   const location = useLocation()
   const navigate = useNavigate()
   const { login } = useAuth()
@@ -69,41 +71,41 @@ export function LoginPage() {
 
   return (
     <AuthPanel
-      eyebrow="WELCOME BACK"
-      title="Back on the court."
-      description="Your next move starts here. Log in to your BasketCoach space."
-      footer={<p>Don't have an account yet? <Link to="/register">Join BasketCoach <span aria-hidden="true">↗</span></Link></p>}
+      eyebrow={t("WELCOME BACK")}
+      title={t("Back on the court.")}
+      description={t("Your next move starts here. Log in to your BasketCoach space.")}
+      footer={<p>{t("Don't have an account yet? ")}<Link to="/register">{t("Join BasketCoach ")}<span aria-hidden="true">↗</span></Link></p>}
     >
-      {registration?.registered && <p className="form-success" role="status">Account created. You can now log in.</p>}
+      {registration?.registered && <p className="form-success" role="status">{t("Account created. You can now log in.")}</p>}
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        <label htmlFor="login-email">Email address</label>
+        <label htmlFor="login-email">{t("Email address")}</label>
         <input
           id="login-email" type="email" autoComplete="email" inputMode="email"
-          placeholder="name@example.com" value={email}
+          placeholder={t("name@example.com")} value={email}
           onChange={(event) => setEmail(event.target.value)} required
         />
 
-        <label htmlFor="login-password">Password</label>
+        <label htmlFor="login-password">{t("Password")}</label>
         <div className="password-field">
           <input
-            id="login-password" type={showPassword ? 'text' : 'password'} autoComplete="current-password"
-            placeholder="Your password" value={password}
+            id="login-password" type={showPassword ? "text" : "password"} autoComplete="current-password"
+            placeholder={t("Your password")} value={password}
             onChange={(event) => setPassword(event.target.value)} required
           />
-          <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
-            {showPassword ? 'Hide' : 'Show'}
+          <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? t("Hide password") : t("Show password")}>
+            {showPassword ? t("Hide") : t("Show")}
           </button>
         </div>
 
         <label className="remember-row">
           <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-          <span>Remember me</span>
+          <span>{t("Remember me")}</span>
         </label>
-        <p className="remember-hint">Only your email is remembered. Your session ends when you close this tab.</p>
+        <p className="remember-hint">{t("Only your email is remembered. Your session ends when you close this tab.")}</p>
 
-        {error && <p className="form-error" role="alert">{error}</p>}
+        {error && <p className="form-error" role="alert">{t(error)}</p>}
         <button className="button button-primary submit-button" type="submit" disabled={submitting}>
-          <span>{submitting ? 'Logging in...' : 'Log in'}</span>
+          <span>{submitting ? t("Logging in...") : t("Log in")}</span>
           <span className="submit-arrow" aria-hidden="true">→</span>
         </button>
       </form>

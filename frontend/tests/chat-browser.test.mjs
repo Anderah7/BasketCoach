@@ -159,7 +159,7 @@ test('two browser users chat through Vite and Gateway, retry failures and retain
     await cdp.call('Runtime.enable', {}, sessionId)
     await cdp.call('Page.enable', {}, sessionId)
     await cdp.call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false }, sessionId)
-    await cdp.call('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.origin === ${JSON.stringify(origin)}) sessionStorage.setItem('basketcoach.accessToken', ${JSON.stringify(tokens[index])});` }, sessionId)
+    await cdp.call('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.origin === ${JSON.stringify(origin)}) { localStorage.setItem('basketcoach.language', 'eng'); sessionStorage.setItem('basketcoach.accessToken', ${JSON.stringify(tokens[index])}); }` }, sessionId)
     await cdp.call('Page.navigate', { url: origin + path }, sessionId)
     await until(() => evaluate(sessionId, `document.querySelector('.chat-connection-connected') !== null`), 'chat connection ready')
     return sessionId

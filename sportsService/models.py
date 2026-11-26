@@ -22,6 +22,7 @@ class UserRole(PythonEnum):
     COACH = "coach"
     PLAYER = "player"
     FAN = "fan"
+    ADMIN = "admin"
 
 
 class FriendRequestStatus(PythonEnum):
@@ -542,10 +543,23 @@ class MatchStatus(str, PythonEnum):
     FINISHED = "FINISHED"
     CANCELLED = "CANCELLED"
 
+class MatchType(str, PythonEnum):
+    OFFICIAL = "OFFICIAL"
+    FRIENDLY = "FRIENDLY"
+
 class Match(Base):
     __tablename__ = "matches"
+    __table_args__ = (
+        CheckConstraint("match_type != 'OFFICIAL' OR season_id IS NOT NULL", name="ck_official_match_season"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    # Legacy fixtures have no reliable creator and remain administrator-managed.
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    match_type: Mapped[MatchType] = mapped_column(
+        Enum(MatchType, name="match_type"), default=MatchType.FRIENDLY,
+        server_default="FRIENDLY", nullable=False,
+    )
     season_id: Mapped[int | None] = mapped_column(ForeignKey("seasons.id"))
     home_team_id: Mapped[int] = mapped_column(ForeignKey("teams.id"), nullable=False)
     away_team_id: Mapped[int] = mapped_column(ForeignKey("teams.id"), nullable=False)
@@ -562,6 +576,7 @@ class Match(Base):
     )
 
     # Relaciones
+    creator: Mapped[User | None] = relationship(foreign_keys=[created_by])
     season: Mapped[Season | None] = relationship(back_populates="matches")
     home_team: Mapped[Team] = relationship(
         back_populates="home_matches", foreign_keys=[home_team_id]

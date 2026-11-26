@@ -1,4 +1,6 @@
-import type { MatchStatus } from '../types/matches'
+import type { MatchStatus, MatchType } from '../types/matches'
+
+export const matchTypeLabel: Record<MatchType, string> = { OFFICIAL: 'Official', FRIENDLY: 'Friendly' }
 
 export const matchStatusLabel: Record<MatchStatus, string> = {
   SCHEDULED: 'Scheduled', FINISHED: 'Finished', CANCELLED: 'Cancelled',
@@ -22,11 +24,12 @@ export function calendarDays(month: Date): Date[] {
   return Array.from({ length: 42 }, (_, index) => new Date(start.getFullYear(), start.getMonth(), 1 - mondayOffset + index))
 }
 
-export function matchesPath(month: Date, teamId: string, seasonId: string, status: MatchStatus | '', offset = 0): string {
+export function matchesPath(month: Date, teamId: string, seasonId: string, status: MatchStatus | '', offset = 0, type: MatchType | '' = ''): string {
   const window = monthWindow(month)
   const query = new URLSearchParams({ date_from: window.from, date_to: window.to, limit: '200', offset: String(offset) })
   if (teamId) query.set('team_id', teamId)
   if (seasonId) query.set('season_id', seasonId)
   if (status) query.set('status', status)
+  if (type) query.set('match_type', type)
   return `/matches?${query}`
 }

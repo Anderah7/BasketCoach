@@ -1,6 +1,7 @@
 import { t, useLanguage } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router'
 import { DetailModal } from '../components/DetailModal'
 import { EmptyState, Notice, PageHeading } from '../components/WorkspaceUI'
 import { Avatar } from '../components/ProtectedMedia'
@@ -155,6 +156,7 @@ export function CoachTeamsPage() {
     </div>
 
     {selected && <DetailModal key={`${selected.id}-${selectedPlayerId ?? "roster"}`} title={selectedPlayerId === null ? selected.name : playerDetail?.name ?? t("Player profile")} onClose={closeModal}>
+      {selectedPlayerId === null && <Link className="wb-button" to={`/coach/lineups?team_id=${selected.id}`}>{t("Team lineups")}</Link>}
       {selectedPlayerId !== null && <div><button className="wb-button" type="button" disabled={busy} onClick={backToRoster}>{t("← Back to ")}{selected.name}</button></div>}
       {error && <Notice kind="error">{t(error)}</Notice>}
       {success && <Notice kind="success">{t(success)}</Notice>}
@@ -173,6 +175,7 @@ export function CoachTeamsPage() {
       </> : playerLoading ? <Notice>{t("Loading player profile...")}</Notice> : playerDetail && <>
         <div className="wb-player-identity"><Avatar id={playerDetail.avatar_media_id} name={playerDetail.name} className="profile-avatar" /><div><h3>{playerDetail.name}</h3><p>{playerDetail.email}</p><span className="wb-pill">{playerDetail.is_active ? t("Active player") : t("Inactive account")}</span></div></div>
         {playerDetail.is_active && <PlayerFriendshipSection userId={playerDetail.user_id} />}
+        <Link className="wb-button" to={`/statistics/players/${playerDetail.user_id}?team_id=${selected.id}`}>{t("Sporting statistics")}</Link>
         <dl className="wb-profile-grid">
           <div><dt>{t("Team")}</dt><dd>{selected.name}</dd></div><div><dt>{t("Position")}</dt><dd>{positionLabel(playerDetail.position)}</dd></div>
           <div><dt>{t("Jersey number")}</dt><dd>{playerDetail.jersey_number ?? t("Not assigned")}</dd></div><div><dt>{t("Date of birth")}</dt><dd>{playerDetail.birth_date ? formatDate(playerDetail.birth_date) : t("Not set")}</dd></div>

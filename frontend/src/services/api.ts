@@ -32,6 +32,16 @@ function fallbackError(status: number): string {
 }
 
 function englishDetail(detail: string, status: number): string {
+  if ([
+    'Competition and season filters only include official matches',
+    'Season does not belong to the selected competition', 'Individual statistics are private',
+    'You can only read your own statistics', "You cannot read this player's statistics",
+    'Only players can read their personal statistics', 'The team filter must match the requested team',
+    'Only team coaches and administrators can view match statistics',
+    'Statistics can only be saved for finished matches',
+    'The recorded team cannot be changed; legacy records need verified affiliation',
+    'Initial statistics require a current member of this team', 'Statistics changed concurrently; refresh and retry',
+  ].includes(detail)) return detail
   const translations: Record<string, string> = {
     'Email o contraseña incorrectos': 'Incorrect email or password.',
     'Usuario desactivado': 'Your account is inactive.',
@@ -57,6 +67,14 @@ function englishDetail(detail: string, status: number): string {
   }
   if (translations[detail]) return translations[detail]
   if (detail.includes('Finished basketball matches cannot end in a draw')) return 'Finished basketball matches cannot end in a draw.'
+  if ([
+    'The selection changed concurrently; refresh and retry',
+    'All five players must currently belong to this team', 'Lineup not found',
+    'Team does not participate in this match', 'This saved lineup is incomplete; select five players',
+    'Only players can manage their availability', 'Player profile not found',
+    'You must currently belong to a participating team', 'Availability can only change before a scheduled match',
+    'This response belongs to a previous team', 'Only team coaches can view private availability',
+  ].includes(detail)) return detail
   if ([
     'Standings conflict with existing records; refresh and retry',
     'Season totals exceed the standings storage limit',

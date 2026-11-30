@@ -2,6 +2,14 @@
 
 React, TypeScript and Vite. Navigation and role-specific pages use the role verified by `GET /users/me`.
 
+## Player statistics
+
+Coaches/administrators access team comparisons and finished-match records at `/statistics`; only the team's coach can write. Players see their own totals, averages, history and SVG trends at `/player/stats` and in their existing private profile. See [statistics storage, access policy, migration and Swagger examples](../docs/STATISTICS.md). The generated migration is not applied automatically. New labels use the existing three-language catalogue.
+
+## Lineups and attendance
+
+Coaches manage reusable fives at `/coach/lineups` and prepare match starters on an interactive court through each match's details. Players answer attendance at `/player/matches`; administrators can inspect saved starters without editing them. New labels support all three languages. See [lineup storage, migration, permissions and manual examples](../docs/LINEUPS.md) before starting the updated backend; its generated database migration must be applied manually.
+
 ## Languages
 
 The language dropdown is available in the public header (including login and registration) and in the authenticated header for every role:

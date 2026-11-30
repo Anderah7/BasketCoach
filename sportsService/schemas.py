@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, BeforeValidator, EmailStr, Field, ConfigDict, PositiveInt, StrictBool, field_validator, model_validator
-from models import UserRole, PlayerPosition, ExerciseCategory, TrainingCreationMode, AssignmentStatus, FriendRequestStatus, MatchStatus, MatchType
+from models import UserRole, PlayerPosition, ExerciseCategory, TrainingCreationMode, AssignmentStatus, FriendRequestStatus, MatchStatus, MatchType, MatchAvailabilityStatus
 
 
 def _normalize_username(value):
@@ -569,3 +569,219 @@ class SeasonStandingsResponse(BaseModel):
     ordering: str
     items: list[StandingResponse]
     excluded_matches: list[StandingExcludedMatch]
+
+
+CourtPosition = Literal["PG", "SG", "SF", "PF", "C"]
+
+
+class LineupSlot(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    player_id: PositiveInt
+    court_position: CourtPosition
+
+
+class FivePlayers(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    players: list[LineupSlot] = Field(min_length=5, max_length=5)
+
+    @field_validator("players")
+    @classmethod
+    def unique_slots(cls, players):
+        if len({p.player_id for p in players}) != 5 or len({p.court_position for p in players}) != 5:
+            raise ValueError("Select five different players and five different court positions")
+        return players
+
+
+class LineupWrite(FivePlayers):
+    name: str = Field(min_length=1, max_length=120)
+
+    @field_validator("name")
+    @classmethod
+    def nonblank_name(cls, value):
+        if not value.strip():
+            raise ValueError("Lineup name is required")
+        return value.strip()
+
+
+class MatchLineupWrite(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lineup_id: PositiveInt | None = None
+    players: list[LineupSlot] | None = None
+
+    @model_validator(mode="after")
+    def valid_selection(self):
+        if self.players is not None:
+            FivePlayers(players=self.players)
+        elif self.lineup_id is None:
+            raise ValueError("Provide a saved lineup or five players")
+        return self
+
+
+class CourtPlayerResponse(BaseModel):
+    player_id: int
+    name: str
+    position: str | None
+    avatar_media_id: int | None
+    court_position: str | None
+
+
+class LineupResponse(BaseModel):
+    id: int
+    team_id: int
+    name: str
+    players: list[CourtPlayerResponse]
+    is_complete: bool
+
+
+class MatchLineupResponse(BaseModel):
+    match_id: int
+    team_id: int
+    players: list[CourtPlayerResponse]
+    is_complete: bool
+
+
+class AvailabilityWrite(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    status: Literal["AVAILABLE", "UNAVAILABLE", "DOUBTFUL"]
+    comment: str | None = Field(default=None, max_length=1000)
+
+
+class PlayerAvailabilityResponse(BaseModel):
+    player_id: int
+    name: str
+    position: str | None
+    avatar_media_id: int | None
+    status: MatchAvailabilityStatus
+    comment: str | None
+
+
+class TeamAvailabilityResponse(BaseModel):
+    team_id: int
+    team_name: str
+    counts: dict[MatchAvailabilityStatus, int]
+    players: list[PlayerAvailabilityResponse]
+
+
+class PlayerMatchResponse(BaseModel):
+    match: MatchResponse
+    team_id: int | None
+    status: MatchAvailabilityStatus
+    comment: str | None
+    can_respond: bool
+
+
+StatCount = Annotated[int, Field(strict=True, ge=0, le=2147483647)]
+
+
+class PlayerStatsValues(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    points: StatCount
+    rebounds: StatCount
+    assists: StatCount
+    steals: StatCount
+    blocks: StatCount
+    turnovers: StatCount
+    fouls: StatCount
+    # Whole minutes; prototype guard allowing overtime, no assumed 40min limit.
+    minutes: Annotated[int, Field(strict=True, ge=0, le=120)]
+
+
+class PlayerStatsWrite(PlayerStatsValues):
+    team_id: PositiveInt
+
+
+class PlayerStatsBatchItem(PlayerStatsValues):
+    player_id: PositiveInt
+
+
+class PlayerStatsBatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    players: list[PlayerStatsBatchItem] = Field(min_length=1, max_length=100)
+
+    @field_validator("players")
+    @classmethod
+    def unique_players(cls, players):
+        if len({p.player_id for p in players}) != len(players):
+            raise ValueError("Player IDs must be unique")
+        return players
+
+
+class StatsTotals(BaseModel):
+    points: int = 0
+    rebounds: int = 0
+    assists: int = 0
+    steals: int = 0
+    blocks: int = 0
+    turnovers: int = 0
+    fouls: int | None = None
+    minutes: int | None = None
+
+
+class StatsAverages(BaseModel):
+    points: float | None = None
+    rebounds: float | None = None
+    assists: float | None = None
+    steals: float | None = None
+    blocks: float | None = None
+    turnovers: float | None = None
+    fouls: float | None = None
+    minutes: float | None = None
+
+
+class StatsRecord(StatsTotals):
+    id: int
+    player_id: int
+    team_id: int | None
+
+
+class MatchStatsPlayerResponse(BaseModel):
+    player_id: int
+    name: str
+    position: str | None
+    avatar_media_id: int | None
+    is_current_member: bool
+    is_starter: bool
+    can_edit: bool
+    stats: StatsRecord | None
+
+
+class MatchTeamStatsResponse(BaseModel):
+    team: MatchTeamResponse
+    players: list[MatchStatsPlayerResponse]
+    recorded_points: int
+    official_score: int | None
+    score_warning: bool
+
+
+class MatchStatsResponse(BaseModel):
+    match: MatchResponse
+    teams: list[MatchTeamStatsResponse]
+    unattributed_players: list[MatchStatsPlayerResponse] = Field(default_factory=list)
+
+
+class StatsSummary(BaseModel):
+    player_id: int
+    name: str
+    avatar_media_id: int | None
+    is_current_member: bool | None = None
+    games: int
+    totals: StatsTotals
+    averages: StatsAverages
+    recorded: dict[str, int]
+
+
+class StatsHistoryItem(BaseModel):
+    match: MatchResponse
+    team: MatchTeamResponse | None
+    stats: StatsRecord
+
+
+class PlayerStatsResponse(StatsSummary):
+    history: list[StatsHistoryItem]
+    limit: int
+    offset: int
+
+
+class TeamStatsResponse(BaseModel):
+    team: MatchTeamResponse
+    players: list[StatsSummary]

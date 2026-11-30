@@ -18,6 +18,7 @@ type IconName = 'grid' | 'team' | 'ball' | 'calendar' | 'spark' | 'profile' | 'l
 const navigation: Record<UserRole, { to: string; label: string; icon: IconName }[]> = {
   admin: [
     { to: '/admin/dashboard', label: 'Administration', icon: 'grid' },
+    { to: '/statistics', label: 'Team statistics', icon: 'grid' },
     { to: '/competitions', label: 'Competitions', icon: 'team' },
     { to: '/standings', label: 'Standings', icon: 'grid' },
     { to: '/matches', label: 'Matches & calendar', icon: 'calendar' },
@@ -26,6 +27,8 @@ const navigation: Record<UserRole, { to: string; label: string; icon: IconName }
   coach: [
     { to: '/coach/dashboard', label: 'Overview', icon: 'grid' },
     { to: '/coach/teams', label: 'My teams', icon: 'team' },
+    { to: '/coach/lineups', label: 'Team lineups', icon: 'ball' },
+    { to: '/statistics', label: 'Team statistics', icon: 'grid' },
     { to: '/standings', label: 'Standings', icon: 'grid' },
     { to: '/competitions', label: 'Competitions', icon: 'team' },
     { to: '/coach/exercises', label: 'Exercises', icon: 'ball' },
@@ -36,6 +39,8 @@ const navigation: Record<UserRole, { to: string; label: string; icon: IconName }
   player: [
     { to: '/player/dashboard', label: 'Overview', icon: 'grid' },
     { to: '/player/team', label: 'My team', icon: 'team' },
+    { to: '/player/matches', label: 'Match availability', icon: 'calendar' },
+    { to: '/player/stats', label: 'Sporting statistics', icon: 'grid' },
     { to: '/standings', label: 'Standings', icon: 'grid' },
     { to: '/competitions', label: 'Competitions', icon: 'team' },
     { to: '/player/trainings', label: 'Training', icon: 'calendar' },
@@ -111,7 +116,7 @@ function DashboardContent() {
 
   const links = [...navigation[user.role], { to: '/friends', label: 'Friends', icon: 'friends' as const }, { to: '/chat', label: 'Messages', icon: 'chat' as const }]
   const current = links.find((link) => link.to === location.pathname)?.label
-    ?? (location.pathname.startsWith('/chat/') ? 'Messages' : location.pathname.startsWith('/friends/') ? 'Friends' : location.pathname === accountPath[user.role] ? 'My account' : 'Your space')
+    ?? (location.pathname.startsWith('/matches/') ? 'Starting five' : location.pathname.startsWith('/chat/') ? 'Messages' : location.pathname.startsWith('/friends/') ? 'Friends' : location.pathname === accountPath[user.role] ? 'My account' : 'Your space')
   const today = new Intl.DateTimeFormat(getLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
   function handleLogout() {
@@ -128,7 +133,7 @@ function DashboardContent() {
           <div className="sidebar-caption">{t("YOUR SPACE")}</div>
           <nav className="sidebar-nav" aria-label={t("Dashboard navigation")}>
             {links.map((link) => (
-              <NavLink key={link.to} to={link.to} end={link.to !== '/friends' && link.to !== '/chat'} className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}>
+              <NavLink key={link.to} to={link.to} end={link.to !== '/friends' && link.to !== '/chat' && link.to !== '/matches'} className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}>
                 <NavIcon name={link.icon} /><span>{t(link.label)}</span>
               </NavLink>
             ))}

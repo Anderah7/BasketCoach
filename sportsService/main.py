@@ -11,6 +11,8 @@ from routers.friends import router as friends_router
 from routers.matches import router as matches_router
 from routers.competitions import router as competitions_router
 from routers.standings import router as standings_router
+from routers.lineups import router as lineups_router
+from routers.stats import router as stats_router
 from notification_outbox import notification_lifespan
 
 app = FastAPI(
@@ -31,3 +33,5 @@ app.include_router(friends_router)
 app.include_router(matches_router)
 app.include_router(competitions_router)
 app.include_router(standings_router)
+app.include_router(lineups_router)
+app.include_router(stats_router)

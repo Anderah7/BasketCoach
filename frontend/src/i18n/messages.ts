@@ -1,6 +1,152 @@
 // English source keys; Spanish and Basque values. API values and user content
 // are never translated. Keep placeholders identical across the three languages.
 const rows = `
+Points|Puntos|Puntuak
+Rebounds|Rebotes|Erreboteak
+Assists|Asistencias|Asistentziak
+Steals|Robos|Baloi-lapurretak
+Blocks|Tapones|Txapelak
+Turnovers|P?rdidas de bal?n|Baloi-galerak
+Personal fouls|Faltas personales|Falta pertsonalak
+All seasons|Todas las temporadas|Denboraldi guztiak
+All match types|Todos los tipos de partido|Partida mota guztiak
+Recorded match trends|Evoluci?n de los partidos registrados|Erregistratutako partiden bilakaera
+This page's recorded games, in chronological order.|Partidos registrados de esta p?gina, en orden cronol?gico.|Orrialde honetako partida erregistratuak, ordena kronologikoan.
+Statistic|Estad?stica|Estatistika
+{0} per recorded match|{0} por partido registrado|{0} erregistratutako partida bakoitzeko
+Sporting statistics|Estad?sticas deportivas|Kirol-estatistikak
+Loading statistics...|Cargando estad?sticas...|Estatistikak kargatzen...
+No statistics have been recorded for this selection. Your coach records participation after a match finishes.|No hay estad?sticas registradas para esta selecci?n. Tu entrenador registra la participaci?n tras finalizar el partido.|Ez dago estatistikarik erregistratuta hautaketa honetarako. Entrenatzaileak partida amaitu ondoren erregistratzen du parte-hartzea.
+Recorded games|Partidos registrados|Erregistratutako partidak
+Only matches with an explicit statistics record count.|Solo cuentan los partidos con estad?sticas registradas expresamente.|Berariaz estatistikak erregistratuta dituzten partidak baino ez dira zenbatzen.
+{0} per game|{0} por partido|{0} partida bakoitzeko
+Total: {0}|Total: {0}|Guztira: {0}
+Career totals for this selection|Totales de trayectoria para esta selecci?n|Ibilbideko guztizkoak hautaketa honetarako
+Missing historical values are excluded from their average, rather than counted as zero.|Los valores hist?ricos desconocidos se excluyen de su media, en lugar de contarse como cero.|Ezagutzen ez diren balio historikoak batezbestekotik kanpo uzten dira, zero gisa zenbatu beharrean.
+Average: {0}|Media: {0}|Batezbestekoa: {0}
+Recorded match history|Historial de partidos registrados|Erregistratutako partiden historia
+Historical team unknown|Equipo hist?rico desconocido|Talde historikoa ezezaguna
+Match statistics|Estad?sticas del partido|Partidako estatistikak
+Recorded player points: {0}. Official team score: {1}.|Puntos registrados de jugadores: {0}. Marcador oficial del equipo: {1}.|Jokalarien puntu erregistratuak: {0}. Taldearen markagailu ofiziala: {1}.
+Player points differ from the team score. Statistics may be incomplete; saving is still allowed.|Los puntos de los jugadores no coinciden con el marcador del equipo. Las estad?sticas pueden estar incompletas; puedes guardar igualmente.|Jokalarien puntuak eta taldearen markagailua ez datoz bat. Estatistikak osatu gabe egon daitezke; gorde dezakezu hala ere.
+Select only players who actually participated. Starters and availability do not create records. Unselected existing records are kept.|Selecciona solo a quienes participaron realmente. Ser titular o estar disponible no crea registros. Los registros existentes no seleccionados se conservan.|Hautatu benetan parte hartu zuten jokalariak soilik. Titularra izateak edo eskuragarri egoteak ez du erregistrorik sortzen. Hautatu gabeko lehengo erregistroak mantentzen dira.
+Statistics saved.|Estad?sticas guardadas.|Estatistikak gorde dira.
+Save row|Guardar fila|Gorde errenkada
+Save statistics for {0}|Guardar estad?sticas de {0}|Gorde {0} jokalariaren estatistikak
+Selected starter|Titular seleccionado|Hautatutako titularra
+Other player|Otro jugador|Beste jokalari bat
+Former player|Exjugador del equipo|Taldeko jokalari ohia
+{0}: {1}|{0}: {1}|{0}: {1}
+No players or recorded statistics for this team.|No hay jugadores ni estad?sticas registradas para este equipo.|Ez dago jokalaririk edo estatistika erregistraturik talde honetarako.
+Whole minutes from 0 to 120. All fields are required for selected rows.|Minutos enteros de 0 a 120. Todos los campos son obligatorios en las filas seleccionadas.|Minutu osoak, 0tik 120ra. Hautatutako errenkadetako eremu guztiak bete behar dira.
+Save selected statistics|Guardar estad?sticas seleccionadas|Gorde hautatutako estatistikak
+Statistics are read-only until the match is finished, and after cancellation.|Las estad?sticas son de solo lectura hasta finalizar el partido y despu?s de cancelarlo.|Estatistikak irakurtzeko soilik dira partida amaitu arte eta bertan behera utzi ondoren.
+These legacy records are preserved without guessing their historical team.|Estos registros antiguos se conservan sin suponer su equipo hist?rico.|Erregistro zahar hauek mantendu egiten dira, haien talde historikoa asmatu gabe.
+PLAYER PERFORMANCE|RENDIMIENTO DEL JUGADOR|JOKALARIAREN ERRENDIMENDUA
+Team statistics|Estad?sticas del equipo|Taldearen estatistikak
+Record real participation after each match and compare your players' performance.|Registra la participaci?n real tras cada partido y compara el rendimiento de tus jugadores.|Erregistratu partida bakoitzeko benetako parte-hartzea eta alderatu jokalarien errendimendua.
+Consult team and match statistics. Sporting records remain managed by each team's coach.|Consulta estad?sticas de equipos y partidos. Los datos deportivos los gestiona el entrenador de cada equipo.|Kontsultatu talde eta partiden estatistikak. Talde bakoitzeko entrenatzaileak kudeatzen ditu kirol-datuak.
+No teams available.|No hay equipos disponibles.|Ez dago talde erabilgarririk.
+Player comparison|Comparaci?n de jugadores|Jokalarien alderaketa
+Display|Mostrar|Erakutsi
+Averages|Medias|Batezbestekoak
+Totals|Totales|Guztizkoak
+Finished matches|Partidos finalizados|Amaitutako partidak
+Open a match to consult its records or enter statistics for actual participants.|Abre un partido para consultar sus registros o introducir estad?sticas de quienes participaron.|Ireki partida bat haren erregistroak kontsultatzeko edo parte hartu zutenen estatistikak sartzeko.
+No finished matches for these filters.|No hay partidos finalizados con estos filtros.|Ez dago amaitutako partidarik iragazki hauekin.
+Explore recorded games, totals and trends. Only authorized sporting records are shown.|Consulta partidos registrados, totales y evoluci?n. Solo se muestran datos deportivos autorizados.|Kontsultatu partida erregistratuak, guztizkoak eta bilakaera. Baimendutako kirol-datuak soilik erakusten dira.
+Enter non-negative whole numbers. Minutes must be between 0 and 120.|Introduce n?meros enteros no negativos. Los minutos deben estar entre 0 y 120.|Sartu zenbaki oso ez-negatiboak. Minutuak 0 eta 120 artekoak izan behar dira.
+Select different players to save their statistics.|Selecciona jugadores distintos para guardar sus estad?sticas.|Hautatu jokalari desberdinak haien estatistikak gordetzeko.
+Competition and season filters only include official matches|Los filtros de competici?n y temporada solo incluyen partidos oficiales|Lehiaketa eta denboraldi iragazkiek partida ofizialak soilik hartzen dituzte
+Season does not belong to the selected competition|La temporada no pertenece a la competici?n seleccionada|Denboraldia ez da hautatutako lehiaketakoa
+Individual statistics are private|Las estad?sticas individuales son privadas|Banakako estatistikak pribatuak dira
+You can only read your own statistics|Solo puedes consultar tus propias estad?sticas|Zure estatistikak bakarrik kontsulta ditzakezu
+You cannot read this player's statistics|No puedes consultar las estad?sticas de este jugador|Ezin dituzu jokalari honen estatistikak kontsultatu
+Only players can read their personal statistics|Solo los jugadores pueden consultar sus estad?sticas personales|Jokalariek bakarrik kontsulta ditzakete beren estatistika pertsonalak
+The team filter must match the requested team|El filtro de equipo debe coincidir con el equipo solicitado|Talde-iragazkiak eskatutako taldearekin bat etorri behar du
+Only team coaches and administrators can view match statistics|Solo los entrenadores del equipo y administradores pueden consultar las estad?sticas del partido|Taldeko entrenatzaileek eta administratzaileek bakarrik kontsulta ditzakete partidako estatistikak
+Statistics can only be saved for finished matches|Solo se pueden guardar estad?sticas de partidos finalizados|Amaitutako partidetako estatistikak soilik gorde daitezke
+The recorded team cannot be changed; legacy records need verified affiliation|No se puede cambiar el equipo registrado; los registros antiguos necesitan verificar su equipo|Ezin da erregistratutako taldea aldatu; erregistro zaharretan taldea egiaztatu behar da
+Initial statistics require a current member of this team|Las estad?sticas iniciales requieren que el jugador pertenezca actualmente al equipo|Hasierako estatistiketarako jokalariak une honetan taldekoa izan behar du
+Statistics changed concurrently; refresh and retry|Las estad?sticas cambiaron durante la operaci?n; actualiza e int?ntalo de nuevo|Estatistikak aldatu dira eragiketan; eguneratu eta saiatu berriro
+Team lineups|Quintetos del equipo|Taldearen boskoteak
+Starting five|Cinco titulares|Hasierako boskotea
+Basket at the bottom|Canasta en la parte inferior|Saskia behealdean
+Basketball court: five tactical positions|Cancha de baloncesto: cinco posiciones t?cticas|Saskibaloi-kantxa: bost kokapen taktiko
+Choose player for {0}|Elegir jugador para {0}|Hautatu jokalaria: {0}
+Saved selection. Player names and positions reflect the selection at the time.|Selecci?n guardada. Los nombres y posiciones corresponden al momento de la selecci?n.|Gordetako hautaketa. Izenak eta posizioak hautaketaren unekoak dira.
+Tap a position to choose a player. Tactical slots do not restrict natural positions.|Pulsa una posici?n para elegir un jugador. Las posiciones t?cticas no restringen las posiciones naturales.|Sakatu kokapen bat jokalaria aukeratzeko. Kokapen taktikoek ez dituzte posizio naturalak mugatzen.
+Selected players marked unavailable: {0}. You can still save this selection.|Jugadores seleccionados no disponibles: {0}. Puedes guardar esta selecci?n igualmente.|Hautatutako jokalari ez eskuragarriak: {0}. Hautaketa gorde dezakezu hala ere.
+Check attendance with these doubtful players: {0}.|Confirma la asistencia de estos jugadores con dudas: {0}.|Berretsi zalantzan dauden jokalari hauen asistentzia: {0}.
+Search players|Buscar jugadores|Bilatu jokalariak
+Already selected: {0}|Ya seleccionado: {0}|Dagoeneko hautatuta: {0}
+There are no players on this team yet.|Este equipo todav?a no tiene jugadores.|Talde honek ez du jokalaririk oraindik.
+Clear position|Vaciar posici?n|Hustu kokapena
+No response|Sin respuesta|Erantzunik gabe
+Available|Disponible|Eskuragarri
+Doubtful|Con dudas|Zalantzan
+Discard unsaved lineup changes?|?Descartar los cambios del quinteto sin guardar?|Gorde gabeko boskotearen aldaketak baztertu?
+Delete this reusable lineup? Match selections will be kept.|?Eliminar este quinteto reutilizable? Se conservar?n las selecciones de los partidos.|Boskote berrerabilgarri hau ezabatu? Partidetako hautaketak mantenduko dira.
+GAME PLAN|PLAN DE JUEGO|JOKO-PLANA
+Build reusable starting fives, then adapt them for each match.|Crea quintetos reutilizables y ad?ptalos a cada partido.|Sortu boskote berrerabilgarriak eta egokitu partida bakoitzera.
+Loading...|Cargando...|Kargatzen...
+Create a team to start building lineups.|Crea un equipo para empezar a preparar quintetos.|Sortu talde bat boskoteak prestatzen hasteko.
+Lineup name|Nombre del quinteto|Boskotearen izena
+e.g. Defensive five|Ej. Quinteto defensivo|Adib. Defentsako boskotea
+This lineup is incomplete after a roster change. Choose five current players and save it again.|Este quinteto ha quedado incompleto tras un cambio en la plantilla. Elige cinco jugadores actuales y vuelve a guardarlo.|Boskotea osatu gabe geratu da plantillako aldaketa baten ondoren. Hautatu egungo bost jokalari eta gorde berriro.
+Unsaved changes|Cambios sin guardar|Gorde gabeko aldaketak
+No unsaved changes|Sin cambios pendientes|Ez dago gorde gabeko aldaketarik
+Save lineup|Guardar quinteto|Gorde boskotea
+Saved lineups|Quintetos guardados|Gordetako boskoteak
+New lineup|Nuevo quinteto|Boskote berria
+Ready|Listo|Prest
+Needs review|Necesita revisi?n|Berrikusi behar da
+No saved lineups yet.|Todav?a no hay quintetos guardados.|Ez dago gordetako boskoterik oraindik.
+Delete lineup|Eliminar quinteto|Ezabatu boskotea
+Availability is shown when preparing a specific match.|La disponibilidad se muestra al preparar un partido concreto.|Eskuragarritasuna partida zehatz bat prestatzean erakusten da.
+Lineup saved.|Quinteto guardado.|Boskotea gorde da.
+Lineup deleted.|Quinteto eliminado.|Boskotea ezabatu da.
+Clear the starters for this match?|?Quitar los titulares de este partido?|Partida honetako titularrak kendu?
+MATCH PREPARATION|PREPARACI?N DEL PARTIDO|PARTIDAREN PRESTAKETA
+Back to matches|Volver a partidos|Itzuli partidetara
+Load a saved lineup|Cargar un quinteto guardado|Kargatu gordetako boskotea
+Replace the current selection with this saved lineup?|?Sustituir la selecci?n actual por este quinteto guardado?|Uneko hautaketa gordetako boskote honekin ordezkatu?
+Choose a saved lineup|Elige un quinteto guardado|Aukeratu gordetako boskotea
+Save starters|Guardar titulares|Gorde titularrak
+Clear starters|Quitar titulares|Kendu titularrak
+Read-only selection. Only the team's coach can change starters while the match is scheduled.|Selecci?n de solo lectura. Solo el entrenador del equipo puede cambiar los titulares mientras el partido est? programado.|Irakurtzeko soilik. Taldearen entrenatzaileak bakarrik alda ditzake titularrak partida programatuta dagoen bitartean.
+No starters were saved for this team.|No se guardaron titulares para este equipo.|Ez da titularrik gorde talde honetarako.
+Match availability|Disponibilidad para partidos|Partidetarako eskuragarritasuna
+Responses and comments are private to the player and their coach.|Las respuestas y comentarios son privados para el jugador y su entrenador.|Erantzunak eta iruzkinak jokalariarentzat eta haren entrenatzailearentzat pribatuak dira.
+Starting five saved.|Titulares guardados.|Titularrak gorde dira.
+Starting five cleared.|Titulares retirados.|Titularrak kendu dira.
+Your availability|Tu disponibilidad|Zure eskuragarritasuna
+Private comment (optional)|Comentario privado (opcional)|Iruzkin pribatua (aukerakoa)
+e.g. I may arrive late|Ej. Puede que llegue tarde|Adib. Berandu irits naiteke
+Availability saved.|Disponibilidad guardada.|Eskuragarritasuna gorde da.
+Save availability|Guardar disponibilidad|Gorde eskuragarritasuna
+My match availability|Mi disponibilidad para partidos|Nire partidetarako eskuragarritasuna
+Let your coach know whether you can attend. Your comments stay private.|Indica a tu entrenador si puedes asistir. Tus comentarios ser?n privados.|Jakinarazi entrenatzaileari joan zaitezkeen. Zure iruzkinak pribatuak izango dira.
+Upcoming matches|Pr?ximos partidos|Hurrengo partidak
+Response history|Historial de respuestas|Erantzunen historia
+No comment|Sin comentario|Iruzkinik gabe
+Historical response. Changes are no longer available.|Respuesta hist?rica. Ya no se puede modificar.|Erantzun historikoa. Ezin da gehiago aldatu.
+No upcoming matches for your current team.|No hay pr?ximos partidos de tu equipo actual.|Ez dago hurrengo partidarik zure egungo taldearentzat.
+No previous responses yet.|Todav?a no hay respuestas anteriores.|Oraindik ez dago aurreko erantzunik.
+Confirm match availability|Confirmar disponibilidad|Berretsi eskuragarritasuna
+View starters|Ver titulares|Ikusi titularrak
+Starters & availability|Titulares y disponibilidad|Titularrak eta eskuragarritasuna
+The selection changed concurrently; refresh and retry|La selecci?n cambi? durante la operaci?n; actualiza e int?ntalo de nuevo|Hautaketa aldatu da eragiketan; eguneratu eta saiatu berriro
+All five players must currently belong to this team|Los cinco jugadores deben pertenecer actualmente a este equipo|Bost jokalariek une honetan talde honetakoak izan behar dute
+Lineup not found|Quinteto no encontrado|Ez da boskotea aurkitu
+Team does not participate in this match|El equipo no participa en este partido|Taldeak ez du partida honetan parte hartzen
+This saved lineup is incomplete; select five players|Este quinteto guardado est? incompleto; elige cinco jugadores|Gordetako boskote hau osatu gabe dago; hautatu bost jokalari
+Only players can manage their availability|Solo los jugadores pueden gestionar su disponibilidad|Jokalariek bakarrik kudea dezakete beren eskuragarritasuna
+Player profile not found|Perfil de jugador no encontrado|Ez da jokalariaren profila aurkitu
+You must currently belong to a participating team|Debes pertenecer actualmente a uno de los equipos participantes|Une honetan parte hartzen duen talde batekoa izan behar duzu
+Availability can only change before a scheduled match|La disponibilidad solo se puede cambiar antes de un partido programado|Eskuragarritasuna programatutako partida hasi aurretik soilik alda daiteke
+This response belongs to a previous team|Esta respuesta pertenece a un equipo anterior|Erantzun hau aurreko talde batekoa da
+Only team coaches can view private availability|Solo los entrenadores del equipo pueden ver la disponibilidad privada|Taldearen entrenatzaileek bakarrik ikus dezakete eskuragarritasun pribatua
 Add|Añadir|Gehitu
 Add friend|Añadir amigo|Gehitu laguna
 Add photos or videos|Añadir fotos o vídeos|Gehitu argazkiak edo bideoak

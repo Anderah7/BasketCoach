@@ -26,14 +26,12 @@ from security import create_access_token
 class IsolatedMatchCase(unittest.TestCase):
     def setUp(self):
         self.test_file = Path(__file__).parent / f"matches-{uuid4().hex}.sqlite"
-        self.engine = create_engine(
-            f"sqlite+pysqlite:///{self.test_file.as_posix()}",
-            connect_args={"check_same_thread": False, "timeout": 15},
-        )
+        self.engine = self.make_engine()
 
         @event.listens_for(self.engine, "connect")
         def foreign_keys(connection, _):
-            connection.execute("PRAGMA foreign_keys=ON")
+            if self.engine.dialect.name == "sqlite":
+                connection.execute("PRAGMA foreign_keys=ON")
 
         Base.metadata.create_all(self.engine)
         with Session(self.engine) as db:
@@ -65,6 +63,12 @@ class IsolatedMatchCase(unittest.TestCase):
         self.app.include_router(matches.router)
         self.app.dependency_overrides[get_db] = isolated_db
         self.client = TestClient(self.app, raise_server_exceptions=False)
+
+    def make_engine(self):
+        return create_engine(
+            f"sqlite+pysqlite:///{self.test_file.as_posix()}",
+            connect_args={"check_same_thread": False, "timeout": 15},
+        )
 
     def tearDown(self):
         self.client.close()

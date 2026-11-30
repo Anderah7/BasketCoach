@@ -1,0 +1,25 @@
+.player-statistics { margin-top: 24px; min-width: 0; }
+.statistics-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.stats-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 14px; }
+.stats-trend-svg { display: block; width: 100%; max-height: 320px; overflow: visible; }
+.stats-trend-svg text { fill: #7f92a2; font: 11px system-ui, sans-serif; }
+.stats-trend .wb-card-heading { gap: 16px; flex-wrap: wrap; }
+.stats-totals-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 20px; margin-top: 20px; }
+.stats-totals-grid div { display: flex; flex-direction: column; gap: 7px; }
+.stats-totals-grid span, .stats-totals-grid small { color: #758a9b; font-size: .78rem; }
+.stats-totals-grid strong { font-size: 1.6rem; color: #1b3445; }
+.statistics-table-wrap { width: 100%; overflow-x: auto; margin: 18px 0; border: 1px solid #e1e8ed; border-radius: 12px; }
+.statistics-table { border-collapse: collapse; width: 100%; text-align: left; font-size: .78rem; }
+.statistics-table th { padding: 13px 12px; background: #f3f6f8; color: #688092; white-space: nowrap; font-weight: 650; }
+.statistics-table td { padding: 13px 12px; border-top: 1px solid #e7edf1; white-space: nowrap; color: #243d4f; }
+.statistics-table td small { display: block; color: #8293a0; margin-top: 5px; }
+.statistics-table td .wb-button-link { padding: 0; min-height: 0; }
+.statistics-table input[type=number] { width: 75px; min-height: 36px; border: 1px solid #d8e1e8; border-radius: 8px; padding: 6px; font: inherit; }
+.statistics-table input:disabled { color: #8b9ba8; background: #f4f7f9; }
+.statistics-table input[type=checkbox] { width: 18px; height: 18px; accent-color: #e88d51; }
+.stats-pagination { display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; }
+.stats-match-identity { display: flex; gap: 10px; align-items: center; }
+.stats-match-identity strong { display: block; }
+.stats-match-identity .court-picker-avatar { width: 32px; height: 32px; }
+.stats-team-roster { max-width: 100%; min-width: 0; }
+.statistics-page .wb-modal-actions { flex-wrap: wrap; }

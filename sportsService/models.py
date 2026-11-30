@@ -601,6 +601,9 @@ class PlayerStats(Base):
     player_id: Mapped[int] = mapped_column(
         ForeignKey("player_profiles.user_id"), nullable=False
     )
+    # NULL is reserved for legacy rows without a verified historical team.
+    team_id: Mapped[int | None] = mapped_column(ForeignKey("teams.id"), index=True)
+    fouls: Mapped[int | None] = mapped_column(Integer)
     minutes: Mapped[int | None] = mapped_column(Integer)
     points: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     rebounds: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
@@ -616,11 +619,13 @@ class PlayerStats(Base):
     # Relaciones
     match: Mapped[Match] = relationship(back_populates="player_stats")
     player: Mapped[PlayerProfile] = relationship(back_populates="player_stats")
+    team: Mapped[Team | None] = relationship()
 
 class MatchAvailabilityStatus(str, PythonEnum):
+    PENDING = "PENDING"
     AVAILABLE = "AVAILABLE"
     UNAVAILABLE = "UNAVAILABLE"
-    UNKNOWN = "UNKNOWN"
+    DOUBTFUL = "DOUBTFUL"
 
 class MatchAvailability(Base):
     __tablename__ = "match_availabilities"
@@ -634,9 +639,12 @@ class MatchAvailability(Base):
     player_id: Mapped[int] = mapped_column(
         ForeignKey("player_profiles.user_id"), nullable=False
     )
+    # Historical affiliation, independent of the player's current team.
+    team_id: Mapped[int | None] = mapped_column(ForeignKey("teams.id"))
+    comment: Mapped[str | None] = mapped_column(String(1000))
     status: Mapped[MatchAvailabilityStatus] = mapped_column(
         Enum(MatchAvailabilityStatus, name="match_availability_status"),
-        default=MatchAvailabilityStatus.UNKNOWN,
+        default=MatchAvailabilityStatus.PENDING,
         nullable=False
     )
 
@@ -659,7 +667,7 @@ class Lineup(Base):
     team: Mapped[Team] = relationship(back_populates="lineups")
     creator: Mapped[User] = relationship(back_populates="created_lineups")
     lineup_players: Mapped[list[LineupPlayer]] = relationship(
-        back_populates="lineup"
+        back_populates="lineup", cascade="all, delete-orphan"
     )
 
 class LineupPlayer(Base):
@@ -676,6 +684,37 @@ class LineupPlayer(Base):
     # Relaciones
     lineup: Mapped[Lineup] = relationship(back_populates="lineup_players")
     player: Mapped[PlayerProfile] = relationship(back_populates="lineup_players")
+
+
+class MatchLineup(Base):
+    """Independent starting-five snapshot; deliberately no FK to a saved Lineup."""
+    __tablename__ = "match_lineups"
+    __table_args__ = (UniqueConstraint("match_id", "team_id", name="uq_match_team_lineup"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    match_id: Mapped[int] = mapped_column(ForeignKey("matches.id"), nullable=False)
+    team_id: Mapped[int] = mapped_column(ForeignKey("teams.id"), nullable=False)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    players: Mapped[list[MatchLineupPlayer]] = relationship(
+        back_populates="lineup", cascade="all, delete-orphan"
+    )
+
+
+class MatchLineupPlayer(Base):
+    __tablename__ = "match_lineup_players"
+    __table_args__ = (
+        UniqueConstraint("lineup_id", "court_position", name="uq_match_lineup_position"),
+        CheckConstraint("court_position IN ('PG', 'SG', 'SF', 'PF', 'C')", name="ck_match_lineup_position"),
+    )
+
+    lineup_id: Mapped[int] = mapped_column(ForeignKey("match_lineups.id"), primary_key=True)
+    player_id: Mapped[int] = mapped_column(ForeignKey("player_profiles.user_id"), primary_key=True)
+    court_position: Mapped[str] = mapped_column(String(30), nullable=False)
+    # Names/positions remain meaningful after a player leaves or edits their profile.
+    player_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    player_position: Mapped[str | None] = mapped_column(String(30))
+    lineup: Mapped[MatchLineup] = relationship(back_populates="players")
+    player: Mapped[PlayerProfile] = relationship()
 
 
 

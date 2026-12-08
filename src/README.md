@@ -84,7 +84,7 @@ Run each service in its own terminal, using these directories relative to `src/`
 
 **Without Docker:** in `src/frontend`, run `npm run dev`, then visit **http://localhost:5173**. Vite forwards `/api` and WebSockets to the Gateway on port 3000.
 
-To test chat, use two separate browser sessions, log in with two accounts, establish a friendship and exchange messages/files. Sports features are available through the role-specific navigation.
+To test the chat, use two separate browser sessions, log in with two accounts, establish a friendship and exchange messages/files.
 
 ## 6. How to access and test the APIs
 
@@ -106,7 +106,7 @@ AI generation uses `POST /api/sports/ai/generate` with a coach's JWT. Direct AI 
 
 ## 7. Environment variables and external services
 
-**Docker:** `New-Environment.ps1` creates `src/.env` from `.env.example` with fresh passwords/secrets. Do not copy the author's `.env` or publish it. Demo login passwords are separate from infrastructure credentials.
+**Docker:** `New-Environment.ps1` creates `src/.env` from `.env.example` with new passwords/secrets.
 
 | Variables | Purpose |
 | --- | --- |
@@ -129,8 +129,6 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Then apply the configuration with `docker compose up -d aiTrainingService`. The frontend never receives this key. Without a valid key/model, the rest of the application and saved exercises/trainings work; new AI generation reports a configuration error.
-
-**API-key delivery:** the author can share the private `docker/packages/GEMINI_TEACHER.env` file directly with the evaluator. It contains only the two Gemini settings and is excluded from Git. Never publish this file or the real API key.
 
 **Without Docker**, configure these private files before starting services:
 

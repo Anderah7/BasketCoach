@@ -48,8 +48,8 @@ Download/clone the repository, open Docker Desktop, and run these commands from 
 
 ```powershell
 cd src
-powershell -NoProfile -File .\docker\scripts\New-Environment.ps1
-powershell -NoProfile -File .\docker\scripts\Restore-Package.ps1 -Package .\demo
+powershell -NoProfile -ExecutionPolicy Bypass -File .\docker\scripts\New-Environment.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\docker\scripts\Restore-Package.ps1 -Package .\demo
 docker compose up -d --build --wait
 ```
 

@@ -15,7 +15,7 @@ ENV/
 # Environment and secrets
 .env
 .env.*
-!/.env.example
+!/src/.env.example
 
 # Test and tooling caches
 .pytest_cache/
@@ -23,20 +23,53 @@ ENV/
 .ruff_cache/
 .coverage
 htmlcov/
-sportsService/tests/.social-postgres/
+src/sportsService/tests/.social-postgres/
+coverage/
+*.tsbuildinfo
+dist/
+dist-ssr/
+build/
+*.local
 
 # IDE and OS files
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sw?
 
 # Uploaded media
-sportsService/uploads/
-communicationService/uploads/
+src/sportsService/uploads/
+src/communicationService/uploads/
 
 # Private backups, demo exports and isolated Docker test artifacts
-docker/packages/
-docker/.tmp/
+src/docker/packages/
+src/docker/.tmp/
+tmp/
+temp/
+logs/
+*.log
 *.dump
 *.archive.gz
+*.archive
+*.bson
+*.backup
+*.bak
+*.sql
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+DEMO_ACCOUNTS.md
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Only this reviewed, sanitized demo is included in the public repository.
+!/src/demo/postgres.dump
+!/src/demo/mongo.archive.gz
+!/src/demo/DEMO_ACCOUNTS.md

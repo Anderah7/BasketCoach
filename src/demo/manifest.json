@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "b9e20843ce964dbab9f08da21c98019a",
+  "kind": "demo",
+  "created_at": "2026-12-08T21:29:04.986753+00:00",
+  "mongo_database": "basketcoach_communication",
+  "files": [
+    {
+      "path": "DEMO_ACCOUNTS.md",
+      "size": 425,
+      "sha256": "ea8d83f70e27f2fafb8b4f78cb3cf778e2b6c5a158ae222414a4c4fed0b739a3"
+    },
+    {
+      "path": "communication-media/.gitkeep",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "mongo.archive.gz",
+      "size": 2516,
+      "sha256": "53f8a0b661fdc6bdcf796a9e9d9c3a6a0ff777144e5616dc3a8f8bf90e75e05b"
+    },
+    {
+      "path": "postgres.dump",
+      "size": 82879,
+      "sha256": "611f17b789a07ace448940b88b79680abef5ab58ef6fa2460218269580da5cde"
+    },
+    {
+      "path": "sports-media/.gitkeep",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "reviewed_at": "2026-12-08T21:29:03.9825428Z"
+}

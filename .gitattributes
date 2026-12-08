@@ -4,3 +4,5 @@ Dockerfile text eol=lf
 *.conf text eol=lf
 requirements.lock text eol=lf
 .env.example text eol=lf
+# Package SHA-256 checksums must survive Windows checkout and GitHub ZIP downloads.
+src/demo/** -text

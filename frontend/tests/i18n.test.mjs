@@ -93,6 +93,28 @@ test('all catalogue entries have Spanish/Basque text, unique keys and matching p
   }
 })
 
+test('translation text preserves Unicode accents and Spanish question punctuation', async () => {
+  const source = await readFile('src/i18n/messages.ts', 'utf8')
+  const rows = source.match(/const rows = `([\s\S]*?)`/)[1].trim().split('\n')
+  for (const row of rows) {
+    const [key, es, eus] = row.split('|')
+    for (const text of [key, es, eus]) {
+      assert.doesNotMatch(text, /\p{L}\?\p{L}/u, `Question mark replaced a letter: ${key}`)
+      assert.doesNotMatch(text, /\uFFFD|\u00c3[\u0080-\u00bf]|\u00c2[\u0080-\u00bf]|\u00e2\u20ac/u, `Damaged Unicode: ${key}`)
+    }
+    assert.ok(!es.startsWith('?'), `Missing inverted question mark: ${key}`)
+    // This existing suffix joins a question whose opening is supplied separately.
+    if (key !== 'from your friends?') {
+      assert.equal((es.match(/¿/g) ?? []).length, (es.match(/\?/g) ?? []).length, `Unbalanced Spanish question marks: ${key}`)
+    }
+  }
+  assert.equal(core.translate('Turnovers', 'es'), 'Pérdidas de balón')
+  assert.equal(core.translate('Team statistics', 'es'), 'Estadísticas del equipo')
+  assert.equal(core.translate('MATCH PREPARATION', 'es'), 'PREPARACIÓN DEL PARTIDO')
+  assert.equal(core.translate('Upcoming matches', 'es'), 'Próximos partidos')
+  assert.equal(core.translate('Discard unsaved lineup changes?', 'es'), '¿Descartar los cambios del quinteto sin guardar?')
+})
+
 test('every explicitly localized source string has both translations and wire attributes stay untranslated', async () => {
   const missing = new Set()
   const wireErrors = []

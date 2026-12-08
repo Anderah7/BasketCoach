@@ -15,6 +15,7 @@ ENV/
 # Environment and secrets
 .env
 .env.*
+!/.env.example
 
 # Test and tooling caches
 .pytest_cache/
@@ -33,3 +34,9 @@ Thumbs.db
 # Uploaded media
 sportsService/uploads/
 communicationService/uploads/
+
+# Private backups, demo exports and isolated Docker test artifacts
+docker/packages/
+docker/.tmp/
+*.dump
+*.archive.gz

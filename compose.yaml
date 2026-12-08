@@ -1,0 +1,202 @@
+name: ${COMPOSE_PROJECT_NAME:-basketcoach}
+
+x-sports-environment: &sports-environment
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: ${DB_NAME:-basketcoach_sports}
+  DB_USER: ${DB_USER:-basketcoach}
+  DB_PASSWORD: ${DB_PASSWORD:?Generate a Docker .env with New-Environment.ps1}
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Generate JWT_SECRET_KEY}
+  AI_INTERNAL_SECRET: ${AI_INTERNAL_SECRET:?Generate AI_INTERNAL_SECRET}
+  NOTIFICATIONS_INTERNAL_SECRET: ${NOTIFICATIONS_INTERNAL_SECRET:?Generate NOTIFICATIONS_INTERNAL_SECRET}
+  AI_TRAINING_SERVICE_URL: ${AI_TRAINING_SERVICE_URL:-http://aiTrainingService:8002}
+  COMMUNICATION_SERVICE_URL: ${COMMUNICATION_SERVICE_URL:-http://communicationService:3001}
+  MEDIA_ROOT: ${SPORTS_MEDIA_ROOT:-/app/uploads}
+  COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-basketcoach}
+  INSTALLATION_KIND: ${INSTALLATION_KIND:-installation}
+
+services:
+  postgres:
+    image: postgres:18.7-bookworm@sha256:e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35
+    environment:
+      POSTGRES_DB: ${DB_NAME:-basketcoach_sports}
+      POSTGRES_USER: ${DB_USER:-basketcoach}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Generate DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/18/docker
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks: [backend]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:9.0.8-resolute@sha256:0d40829ed84f1f8fe9f6ebc5d2a7839e55751bf350c22ba61306128040ba878d
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-basketcoach_root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Generate MONGO_ROOT_PASSWORD}
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-basketcoach_communication}
+      MONGO_APP_USER: ${MONGO_APP_USER:-basketcoach_app}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Generate MONGO_APP_PASSWORD}
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+      - ./docker/mongo-init.js:/docker-entrypoint-initdb.d/10-basketcoach.js:ro
+    networks: [backend]
+    healthcheck:
+      test: [CMD-SHELL, 'mongosh --quiet --host 127.0.0.1 --eval ''db.getSiblingDB("admin").auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD); if (db.adminCommand({ping:1}).ok !== 1) quit(1)''']
+      interval: 5s
+      timeout: 10s
+      retries: 25
+      start_period: 20s
+    restart: unless-stopped
+
+  migration:
+    image: basketcoach-sports:local
+    build: ./sportsService
+    environment: *sports-environment
+    command: [python, docker_support.py, migrate]
+    volumes:
+      - sports_uploads:/app/uploads
+      - communication_uploads:/communication-uploads
+      - installation_state:/installation
+    networks: [backend]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
+  sportsService:
+    image: basketcoach-sports:local
+    build: ./sportsService
+    environment:
+      <<: *sports-environment
+      ROOT_PATH: /api/sports
+    volumes:
+      - sports_uploads:/app/uploads
+    networks: [backend]
+    depends_on:
+      migration: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, docker_support.py, health]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  aiTrainingService:
+    image: basketcoach-ai:local
+    build: ./aiTrainingService
+    environment:
+      AI_INTERNAL_SECRET: ${AI_INTERNAL_SECRET:?Generate AI_INTERNAL_SECRET}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+    networks: [backend, egress]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/pruebas', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+
+  communicationService:
+    image: basketcoach-communication:local
+    build: ./communicationService
+    environment:
+      PORT: "3001"
+      MONGODB_URI: mongodb://${MONGO_APP_USER:-basketcoach_app}:${MONGO_APP_PASSWORD:?Generate MONGO_APP_PASSWORD}@mongodb:27017/${MONGODB_DB_NAME:-basketcoach_communication}?authSource=${MONGODB_DB_NAME:-basketcoach_communication}
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-basketcoach_communication}
+      SPORTS_SERVICE_URL: ${SPORTS_SERVICE_URL:-http://sportsService:8001}
+      NOTIFICATIONS_INTERNAL_SECRET: ${NOTIFICATIONS_INTERNAL_SECRET:?Generate NOTIFICATIONS_INTERNAL_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      MEDIA_ROOT: ${COMMUNICATION_MEDIA_ROOT:-/app/uploads}
+      MAX_IMAGE_SIZE_MB: ${MAX_IMAGE_SIZE_MB:-10}
+      MAX_VIDEO_SIZE_MB: ${MAX_VIDEO_SIZE_MB:-50}
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-basketcoach}
+      INSTALLATION_KIND: ${INSTALLATION_KIND:-installation}
+    volumes:
+      - communication_uploads:/app/uploads
+    networks: [backend]
+    depends_on:
+      mongodb: {condition: service_healthy}
+      sportsService: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  apiGateway:
+    image: basketcoach-gateway:local
+    build: ./apiGateway
+    environment:
+      SPORTS_SERVICE_URL: ${SPORTS_SERVICE_URL:-http://sportsService:8001}
+      COMMUNICATION_SERVICE_URL: ${COMMUNICATION_SERVICE_URL:-http://communicationService:3001}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+    networks: [edge, backend]
+    depends_on:
+      sportsService: {condition: service_healthy}
+      communicationService: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/pruebas').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+
+  frontend:
+    image: basketcoach-frontend:local
+    build: ./frontend
+    ports:
+      - "${FRONTEND_BIND:-127.0.0.1}:${FRONTEND_PORT:-8080}:8080"
+    networks: [edge]
+    depends_on:
+      apiGateway: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, wget -q -O /dev/null http://127.0.0.1:8080/health]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  pg-tools:
+    image: postgres:18.7-bookworm@sha256:e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35
+    profiles: [tools]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${DB_USER:-basketcoach}
+      PGPASSWORD: ${DB_PASSWORD:?Generate DB_PASSWORD}
+      PGDATABASE: ${DB_NAME:-basketcoach_sports}
+    networks: [backend]
+
+  mongo-tools:
+    image: mongo:9.0.8-resolute@sha256:0d40829ed84f1f8fe9f6ebc5d2a7839e55751bf350c22ba61306128040ba878d
+    profiles: [tools]
+    volumes:
+      - ./docker/tools:/tools:ro
+    environment:
+      MONGO_HOST: mongodb
+      MONGO_USER: ${MONGO_ROOT_USER:-basketcoach_root}
+      MONGO_PASSWORD: ${MONGO_ROOT_PASSWORD:?Generate MONGO_ROOT_PASSWORD}
+      MONGO_AUTH_DB: admin
+      MONGO_DB: ${MONGODB_DB_NAME:-basketcoach_communication}
+    networks: [backend]
+
+networks:
+  edge: {}
+  backend: {internal: true}
+  egress: {}
+
+volumes:
+  postgres_data: {}
+  mongodb_data: {}
+  mongodb_config: {}
+  sports_uploads: {}
+  communication_uploads: {}
+  installation_state: {}

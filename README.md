@@ -1,5 +1,9 @@
 # BasketCoach
 
+## Docker and evaluator delivery
+
+See [README.Docker.md](README.Docker.md) for the complete Docker setup, demo-copy preparation, safe first-install restore, generated infrastructure configuration, backups and the checks actually executed. Docker's default entry point is `http://localhost:8080`; each installation owns independent persistent databases and media.
+
 ## Probar la autenticación en Swagger
 
 Abre el Swagger del servicio deportivo en `http://localhost:8001/docs`.

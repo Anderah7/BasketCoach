@@ -80,7 +80,7 @@ Run each service in its own terminal, using these directories relative to `src/`
 
 ## 5. How to access the web client
 
-**Docker:** open **http://localhost:8080**. Log in using the ADMIN, COACH, PLAYER or FAN credentials in [`demo/DEMO_ACCOUNTS.md`](demo/DEMO_ACCOUNTS.md). No Vite command is needed.
+**Docker:** open **http://localhost:8080**. Log in using the ADMIN, COACH, PLAYER or FAN credentials in [`demo/DEMO_ACCOUNTS.md`](demo/DEMO_ACCOUNTS.md).
 
 **Without Docker:** in `src/frontend`, run `npm run dev`, then visit **http://localhost:5173**. Vite forwards `/api` and WebSockets to the Gateway on port 3000.
 
